@@ -1,0 +1,14 @@
+{
+  "name": "chanxiu-desktop",
+  "version": "0.1.1",
+  "private": true,
+  "description": "禅修 App 桌面壳（Electron，加载同一份 web 构建产物）",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0"
+  }
+}

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>墨夜 · 改版前后对照</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #E9E6DF;
+    color: #17150F;
+    font: 14px/1.6 -apple-system, "PingFang SC", system-ui, sans-serif;
+    padding: 34px 30px;
+  }
+  h1 { font-size: 21px; margin-bottom: 4px; }
+  .lead { color: #6B6355; font-size: 13px; margin-bottom: 26px; max-width: 92ch; }
+  .cols { display: flex; gap: 26px; }
+  .col { width: 330px; }
+  .cap { font-size: 12px; color: #8A7A45; font-weight: 600; margin: 0 0 8px; }
+  .cap span { font-weight: 400; color: #8A8378; }
+  .panel {
+    background: var(--bg-1);
+    border-radius: 18px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.07), 0 14px 34px rgba(0,0,0,.13);
+    color: var(--ink);
+    font-family: -apple-system, "PingFang SC", system-ui, sans-serif;
+    overflow: hidden;
+    padding: 16px;
+  }
+  .sec-sub { color: var(--ink-faint); font-size: 12px; font-weight: 600; letter-spacing: 2px; margin-bottom: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px; padding: 14px; }
+  .card::before { background: var(--accent); border-radius: 2px; content: ""; display: block; height: 3px; margin-bottom: 12px; width: 30px; }
+  .hs-head { align-items: center; display: flex; font-size: 12px; gap: 10px; }
+  .hs-scent { background: var(--accent-3-soft); border-radius: 999px; color: var(--accent-3); font-size: 13px; font-weight: 600; padding: 4px 12px; }
+  .hs-phase { color: var(--accent); font-size: 12.5px; font-weight: 600; }
+  .hs-count { color: var(--ink-faint); margin-left: auto; }
+  .dial-ring {
+    background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--accent-track) 0);
+    border-radius: 50%; height: 150px; margin: 16px auto; padding: 8px; width: 150px;
+  }
+  .dial-inner { align-items: center; background: var(--surface); border-radius: 50%; display: flex; flex-direction: column; height: 100%; justify-content: center; }
+  .dial-time { font-size: 30px; font-weight: 700; }
+  .dial-pct { font-size: 15px; }
+  .dial-label { color: var(--ink-faint); font-size: 11.5px; }
+  .hs-unit { font-size: 17px; font-weight: 600; margin-bottom: 12px; text-align: center; }
+  .stats { display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr); }
+  .stat { background: var(--card); border: 1px solid var(--line-soft); border-radius: 10px; padding: 9px 4px; text-align: center; }
+  .stat .n { font-size: 19px; font-weight: 700; }
+  .stat .l { color: var(--ink-faint); font-size: 10.5px; }
+  .tints { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tint { border-radius: 8px; font-size: 11px; padding: 5px 10px; }
+  .t-3 { background: var(--accent-3-soft); color: var(--accent-3); }
+  .t-1 { background: var(--accent-soft); color: var(--accent); }
+  .t-2 { background: var(--accent-2-soft); color: var(--accent-2); }
+  .t-4 { background: var(--accent-4-soft); color: var(--accent-4); }
+  .swatches { border: 1px solid var(--line-soft); border-radius: 10px; display: flex; margin-top: 14px; overflow: hidden; }
+  .sw { flex: 1; height: 34px; position: relative; }
+  .sw b { bottom: 3px; color: rgba(0,0,0,.55); font-size: 9px; font-weight: 500; left: 0; position: absolute; right: 0; text-align: center; }
+  .table { background: #fff; border-collapse: collapse; border-radius: 12px; font-size: 12.5px; margin-top: 30px; overflow: hidden; }
+  .table th, .table td { border-bottom: 1px solid #EAE6DE; padding: 7px 14px; text-align: left; }
+  .table th { background: #F5F2EB; color: #8A7A45; font-size: 11px; }
+  .table td.bad { color: #B3261E; }
+  .table td.ok { color: #0A7D71; }
+  .hex { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  .note { color: #6B6355; font-size: 12.5px; margin-top: 18px; max-width: 92ch; }
+  .note b { color: #17150F; }
+</style>
+</head>
+<body>
+  <h1>墨夜 · 改版前后对照</h1>
+  <p class="lead">
+    两边是同一套组件，唯一差别是 CSS 变量。
+    <b>改前</b>：四个强调色全是 S82~100% 的霓虹（珊瑚粉 / 亮蓝 / 亮金 / 亮青），顶上一层暖金光晕，面与底只差 1.105:1。
+    <b>改后</b>：朱丹是唯一的主角，三个香色压到同一档当状态色用；去掉光晕；面差拉到 1.156:1；香轮整圈同色。
+  </p>
+
+  <div class="cols">
+    <div class="col">
+      <div class="cap">改前 <span>· 霓虹四色 + 金雾</span></div>
+      <div class="panel" id="old"></div>
+    </div>
+    <div class="col">
+      <div class="cap">改后 <span>· 一个主角 + 三个状态色</span></div>
+      <div class="panel" id="new"></div>
+    </div>
+  </div>
+
+  <table class="table" id="t"></table>
+  <p class="note">
+    <b>依据</b>：Apple <code>color.md</code>「深色环境下颜色本身就显得亮而饱和，要主动压下来」；
+    <code>dark-mode.md</code>「base 暗（后退）、elevated 亮（前进）」——深底上分层靠面差，不靠亮度堆叠；
+    <code>progress-indicators.md</code>「圆形进度器有一条轨道」——轨道与进度同色，深浅之分。
+  </p>
+
+<script>
+const OLD = {
+  '--bg-1': '#15130F', '--bg-2': '#1D1A16', '--bg-3': '#26221C',
+  '--surface': '#1C1915', '--surface-2': '#232019', '--card': 'rgba(255,250,240,0.05)',
+  '--ink': '#F2EDE3', '--ink-dim': '#C6BFB2', '--ink-faint': '#9C9488',
+  '--line': 'rgba(242,237,227,0.15)', '--line-soft': 'rgba(242,237,227,0.075)',
+  '--accent': '#FF8878', '--accent-soft': 'rgba(255,136,120,0.16)', '--accent-ink': '#2A0E09',
+  '--accent-2': '#8FAEFF', '--accent-2-soft': 'rgba(143,174,255,0.16)',
+  '--accent-3': '#F0BE6A', '--accent-3-soft': 'rgba(240,190,106,0.16)',
+  '--accent-4': '#57C9B7', '--accent-4-soft': 'rgba(87,201,183,0.16)',
+  '--danger': '#FF8F6B',
+  '--accent-track': 'rgba(242,237,227,0.15)',
+}
+const NEW = {
+  '--bg-1': '#15130F', '--bg-2': '#24211B', '--bg-3': '#2D2922',
+  '--surface': '#24211B', '--surface-2': '#2D2922', '--card': 'rgba(237,231,220,0.05)',
+  '--ink': '#DDD4C3', '--ink-dim': '#AEA496', '--ink-faint': '#9B9282',
+  '--line': 'rgba(221,212,195,0.15)', '--line-soft': 'rgba(221,212,195,0.08)',
+  '--accent': '#D96A5C', '--accent-soft': 'rgba(217,106,92,0.15)', '--accent-ink': '#2A0E09',
+  '--accent-2': '#728DCA', '--accent-2-soft': 'rgba(114,141,202,0.15)',
+  '--accent-3': '#BF9540', '--accent-3-soft': 'rgba(191,149,64,0.16)',
+  '--accent-4': '#479A8C', '--accent-4-soft': 'rgba(71,154,140,0.15)',
+  '--danger': '#E07A63',
+  '--accent-track': 'rgba(217,106,92,0.20)',
+}
+
+const BODY = [
+  '<div class="sec-sub">当前进行中的日程</div>',
+  '<div class="card">',
+  '  <div class="hs-head"><span class="hs-scent">早课香</span><span class="hs-phase">预备</span><span class="hs-count">第 1 / 3 支</span></div>',
+  '  <div class="dial-ring" style="--p:62"><div class="dial-inner"><span class="dial-time">62<span class="dial-pct">%</span></span><span class="dial-label">本支香已过</span></div></div>',
+  '  <div class="hs-unit">维那喊起</div>',
+  '  <div class="stats">',
+  '    <div class="stat"><div class="n">30</div><div class="l">分钟</div></div>',
+  '    <div class="stat"><div class="n">25</div><div class="l">静坐</div></div>',
+  '    <div class="stat"><div class="n">5</div><div class="l">行香</div></div>',
+  '    <div class="stat"><div class="n">1</div><div class="l">磬钟</div></div>',
+  '  </div>',
+  '</div>',
+  '<div class="tints"><span class="tint t-3">早课香</span><span class="tint t-1">午</span><span class="tint t-2">晚</span><span class="tint t-4">养息</span></div>',
+  '<div class="swatches">',
+  '  <div class="sw" style="background:var(--accent)"><b>朱丹</b></div>',
+  '  <div class="sw" style="background:var(--accent-2)"><b>靛青</b></div>',
+  '  <div class="sw" style="background:var(--accent-3)"><b>藤黄</b></div>',
+  '  <div class="sw" style="background:var(--accent-4)"><b>石绿</b></div>',
+  '</div>',
+].join('')
+
+function fill(id, vars) {
+  var el = document.getElementById(id)
+  el.innerHTML = BODY
+  Object.keys(vars).forEach(function (k) { el.style.setProperty(k, vars[k]) })
+}
+fill('old', OLD)
+fill('new', NEW)
+
+function lum(hex) {
+  var n = hex.replace('#', '')
+  var c = [0, 2, 4].map(function (i) {
+    var v = parseInt(n.slice(i, i + 2), 16) / 255
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+}
+function ratio(a, b) {
+  var l1 = lum(a), l2 = lum(b)
+  var hi = Math.max(l1, l2), lo = Math.min(l1, l2)
+  return (hi + 0.05) / (lo + 0.05)
+}
+function sat(hex) {
+  var n = hex.replace('#', '')
+  var rgb = [0, 2, 4].map(function (i) { return parseInt(n.slice(i, i + 2), 16) / 255 })
+  var max = Math.max.apply(null, rgb), min = Math.min.apply(null, rgb), l = (max + min) / 2
+  if (max === min) return 0
+  var d = max - min
+  var s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  return s * 100
+}
+
+var BG = '#15130F'
+var ROWS = [
+  ['正文 --ink', '#F2EDE3', '#DDD4C3'],
+  ['次级 --ink-dim', '#C6BFB2', '#AEA496'],
+  ['弱化 --ink-faint', '#9C9488', '#9B9282'],
+  ['朱丹 --accent', '#FF8878', '#D96A5C'],
+  ['靛青 --accent-2', '#8FAEFF', '#728DCA'],
+  ['藤黄 --accent-3', '#F0BE6A', '#BF9540'],
+  ['石绿 --accent-4', '#57C9B7', '#479A8C'],
+]
+var html = '<tr><th>角色</th><th>改前</th><th>对比度</th><th>饱和度</th><th>改后</th><th>对比度</th><th>饱和度</th></tr>'
+ROWS.forEach(function (row) {
+  var name = row[0], o = row[1], n = row[2]
+  var os = sat(o), ns = sat(n)
+  var or = ratio(o, BG), nr = ratio(n, BG)
+  html += '<tr><td>' + name + '</td>' +
+    '<td class="hex">' + o + '</td><td class="' + (or > 7 ? 'ok' : '') + '">' + or.toFixed(2) + ':1</td>' +
+    '<td class="' + (os > 70 ? 'bad' : 'ok') + '">S' + os.toFixed(0) + '%</td>' +
+    '<td class="hex">' + n + '</td><td class="' + (nr > 7 ? 'ok' : '') + '">' + nr.toFixed(2) + ':1</td>' +
+    '<td class="' + (ns > 70 ? 'bad' : 'ok') + '">S' + ns.toFixed(0) + '%</td></tr>'
+})
+html += '<tr><td>底 vs 面</td><td class="hex">#15130F / #1C1915</td><td class="bad">1.105:1</td><td></td>' +
+  '<td class="hex">#15130F / #24211B</td><td class="ok">1.156:1</td><td></td></tr>'
+document.getElementById('t').innerHTML = html
+</script>
+</body>
+</html>

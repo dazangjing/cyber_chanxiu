@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>禅修 · 图标落地验证</title>
+<style>
+  body {
+    background: #EDEAE2;
+    color: #17150F;
+    font: 14px/1.7 -apple-system, "PingFang SC", system-ui, sans-serif;
+    padding: 40px 44px;
+  }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  p.lead { color: #6B6355; margin-bottom: 30px; }
+  h2 { font-size: 15px; margin: 30px 0 12px; color: #8A7A45; font-weight: 600; letter-spacing: .5px; }
+  .row { display: flex; gap: 26px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
+  .cell { text-align: center; }
+  .cell .cap { font-size: 11px; color: #8A8378; margin-top: 7px; }
+  .ios {
+    background: linear-gradient(160deg, #2A2A30, #14141A);
+    border-radius: 26px; padding: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  }
+  .ios img { border-radius: 15px; display: block; }
+  .dock {
+    background: rgba(255,255,255,.14); backdrop-filter: blur(14px);
+    border-radius: 22px; padding: 10px; display: flex; gap: 10px;
+  }
+  .dock img { border-radius: 13px; display: block; }
+  .tabbar { background: #fff; border-radius: 14px; padding: 9px 13px; display: flex; gap: 12px; align-items: center; }
+  .tabbar img { width: 17px; height: 17px; border-radius: 4px; }
+  .tabbar span { font-size: 12px; color: #4A4A4A; }
+  .fav { display: flex; align-items: center; gap: 8px; }
+  .fav img { width: 16px; height: 16px; }
+  .fav span { font-size: 13px; }
+  .android {
+    background: #fff; border-radius: 20px; padding: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.10); display: flex; gap: 12px; align-items: center;
+  }
+  .mask {
+    width: 108px; height: 108px; border-radius: 50%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    outline: 3px dashed rgba(226,72,61,.55); outline-offset: 3px;
+  }
+  .mask img { width: 100%; height: 100%; }
+  .note {
+    color: #6B6355; font-size: 13px; border-left: 2px solid #E8B54A;
+    padding-left: 12px; margin-top: 26px; max-width: 74ch;
+  }
+</style>
+</head>
+<body>
+  <h1>图标落地验证</h1>
+  <p class="lead">不是看图好不好看，是看它放到别人身上还成不成立：主屏、程序坞、标签栏、收藏夹、安卓启动器。</p>
+
+  <h2>一、iOS 主屏与程序坞</h2>
+  <div class="row">
+    <div class="ios">
+      <img src="../../apps/web/icon.svg" width="76" height="76" alt="">
+    </div>
+    <div class="ios">
+      <img src="../../apps/web/icon-gold.svg" width="76" height="76" alt="">
+    </div>
+    <div class="dock">
+      <img src="../../apps/web/icon.svg" width="52" height="52" alt="">
+      <img src="../../apps/web/icon-gold.svg" width="52" height="52" alt="">
+    </div>
+    <div class="cell"><div class="cap">主屏（76px）</div></div>
+    <div class="cell"><div class="cap">程序坞（52px）</div></div>
+  </div>
+
+  <h2>二、Safari 标签栏与收藏夹</h2>
+  <div class="row">
+    <div class="tabbar">
+      <img src="../../apps/web/icon.svg" alt="">
+      <span>禅修</span>
+    </div>
+    <div class="fav">
+      <img src="../../apps/web/icon.svg" alt="">
+      <span>禅修 — 第 1 日 / 共 7 日</span>
+    </div>
+    <div class="cell"><div class="cap">标签栏（17px）</div></div>
+    <div class="cell"><div class="cap">收藏夹（16px）</div></div>
+  </div>
+
+  <h2>三、Android 启动器（虚线＝安全区边界）</h2>
+  <div class="row">
+    <div class="android">
+      <div class="mask"><img src="../../apps/web/icon.svg" alt=""></div>
+      <div>
+        <div style="font-weight:600">禅修</div>
+        <div style="font-size:12px;color:#6B6355">adaptive icon 前景 + 背景色</div>
+      </div>
+    </div>
+    <div class="cell"><div class="cap">安全区内（≤66%）</div></div>
+  </div>
+
+  <h2>四、PWA 安装横幅</h2>
+  <div class="row">
+    <div class="android" style="border-radius:14px">
+      <img src="../../apps/web/icon.svg" width="44" height="44" style="border-radius:10px" alt="">
+      <div>
+        <div style="font-weight:600">禅修 App</div>
+        <div style="font-size:12px;color:#6B6355">添加到主屏幕</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    Apple 规范要求图标在各种 appearance 下保持同一套视觉特征（<code>app-icons.md › Appearances</code>）——
+    所以黑金与金黄两版**只换主色、不换元素**：圆相的位置、笔意、留白完全一致。
+  </p>
+</body>
+</html>

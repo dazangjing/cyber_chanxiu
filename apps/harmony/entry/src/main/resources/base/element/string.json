@@ -1,0 +1,9 @@
+{
+  "string": [
+    { "name": "app_name", "value": "禅修" },
+    { "name": "reason_internet", "value": "加载本地禅修资源与显示内容。" },
+    { "name": "reason_microphone", "value": "用于禅修手记的录音。" },
+    { "name": "reason_notification", "value": "在香前预备与单元开始结束时提醒。" },
+    { "name": "reason_alarm", "value": "精确闹钟到点提醒与触感反馈。" }
+  ]
+}

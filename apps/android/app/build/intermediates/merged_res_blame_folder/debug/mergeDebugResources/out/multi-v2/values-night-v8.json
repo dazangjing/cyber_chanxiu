@@ -1,0 +1,28 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.chanxiu.app-mergeDebugResources-4:/values-night-v8/values-night-v8.xml",
+            "map": [
+                {
+                    "source": "/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/res/values-night/themes.xml",
+                    "from": {
+                        "startLines": "3",
+                        "startColumns": "4",
+                        "startOffsets": "78",
+                        "endLines": "7",
+                        "endColumns": "12",
+                        "endOffsets": "346"
+                    },
+                    "to": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "6",
+                        "endColumns": "12",
+                        "endOffsets": "323"
+                    }
+                }
+            ]
+        }
+    ]
+}

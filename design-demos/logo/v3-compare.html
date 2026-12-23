@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #E9E6DF; color: #17150F; font: 14px/1.6 -apple-system, "PingFang SC", system-ui, sans-serif; padding: 28px 30px; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .lead { color: #6B6355; font-size: 12.5px; margin-bottom: 22px; max-width: 92ch; }
+  .row { display: flex; gap: 30px; align-items: flex-end; margin-bottom: 22px; }
+  .col h2 { font-size: 12px; color: #8A7A45; letter-spacing: 2px; margin-bottom: 8px; }
+  .ic { border-radius: 14px; overflow: hidden; display: block; }
+  .lg img { width: 130px; height: 130px; display: block; }
+  .md img { width: 72px; height: 72px; display: block; }
+  .sm img { width: 40px; height: 40px; display: block; }
+  .xs img { width: 24px; height: 24px; display: block; }
+  .sizes { display: flex; gap: 13px; align-items: flex-end; }
+  .lbl { font-size: 10.5px; color: #8A8378; text-align: center; margin-top: 5px; }
+  table { border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 12.5px; margin-top: 8px; }
+  th, td { padding: 7px 14px; text-align: left; border-bottom: 1px solid #EAE6DE; }
+  th { background: #F5F2EB; color: #8A7A45; font-size: 11px; }
+</style></head><body>
+<h1>圆相加粗 · 去掉中心那一点</h1>
+<p class="lead">
+  外轮廓完全不动（画布构图与 maskable 安全区不变），只把笔加厚：
+  环带从 ~16px 加到 ~27px，顿挫处 34px。原来的笔压关系按比例保留——
+  起笔仍重、收笔仍出锋。
+</p>
+<div class="row">
+  <div class="col"><h2>改前（细笔 + 中心一点）</h2>
+    <div class="sizes">
+      <div><span class="ic lg"><img src="v2-b-moon.svg"></span><div class="lbl">130</div></div>
+      <div><span class="ic md"><img src="v2-b-moon.svg"></span><div class="lbl">72</div></div>
+      <div><span class="ic sm"><img src="v2-b-moon.svg"></span><div class="lbl">40</div></div>
+      <div><span class="ic xs"><img src="v2-b-moon.svg"></span><div class="lbl">24</div></div>
+    </div>
+  </div>
+  <div class="col"><h2>改后（粗笔 · 无中心点）</h2>
+    <div class="sizes">
+      <div><span class="ic lg"><img src="v3-fat-black.svg"></span><div class="lbl">130</div></div>
+      <div><span class="ic md"><img src="v3-fat-black.svg"></span><div class="lbl">72</div></div>
+      <div><span class="ic sm"><img src="v3-fat-black.svg"></span><div class="lbl">40</div></div>
+      <div><span class="ic xs"><img src="v3-fat-black.svg"></span><div class="lbl">24</div></div>
+    </div>
+  </div>
+  <div class="col"><h2>金黄版</h2>
+    <div class="sizes">
+      <div><span class="ic lg"><img src="v3-fat-gold.svg"></span><div class="lbl">130</div></div>
+      <div><span class="ic md"><img src="v3-fat-gold.svg"></span><div class="lbl">72</div></div>
+      <div><span class="ic sm"><img src="v3-fat-gold.svg"></span><div class="lbl">40</div></div>
+      <div><span class="ic xs"><img src="v3-fat-gold.svg"></span><div class="lbl">24</div></div>
+    </div>
+  </div>
+</div>
+<table>
+  <tr><th>项</th><th>改前</th><th>改后</th></tr>
+  <tr><td>环带宽度（普通段）</td><td>~16 px</td><td>~27 px</td></tr>
+  <tr><td>环带宽度（顿挫处）</td><td>~27 px</td><td>~34 px</td></tr>
+  <tr><td>外径（构图与安全区）</td><td>162.7</td><td>162.7（不变）</td></tr>
+  <tr><td>中心那一点</td><td>米白 r=17</td><td>无</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.chanxiu.app'
+    compileSdk 36
+    buildToolsVersion '36.1.0' // 本机已装版本（34.0.0 / 35.0.0 / 36.1.0）
+
+    defaultConfig {
+        applicationId "com.chanxiu.app"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        // 版本号唯一真源是仓库根的 version 文件。
+        // 构建脚本读出后用 -Pchanxiu.version=<版本> 传进来；
+        // 不传时（直接用 IDE 打开）回落到读同一个文件——
+        // 绝对路径从 rootDir 反推，不受 Gradle 调用目录影响。
+        versionName (project.findProperty('chanxiu.version')
+            ?: new File(rootProject.projectDir.parentFile.parentFile, 'version').text.trim())
+    }
+
+    signingConfigs {
+        debug {
+            // 沙箱/受限环境下 ~/.android 不可写：用 -Pchanxiu.debugKeystore=<path>
+            // 指定外部 debug keystore（标准调试凭据）；正常机器走默认
+            def ks = findProperty('chanxiu.debugKeystore')
+            if (ks) {
+                storeFile file(ks)
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // v0.1.0 交付 debug 签名；正式签名见 README
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // WebViewAssetLoader：把 assets 当 https 源加载（ES 模块在 file:// 下被 CORS 阻止）
+    implementation 'androidx.webkit:webkit:1.18.0'
+}
+
+// web 构建产物拷入 assets（先跑仓库根的 node scripts/build.mjs）
+def webDist = rootProject.projectDir.parentFile.parentFile.absolutePath + '/apps/web/dist'
+
+def copyWeb = tasks.register('copyWeb', Sync) {
+    from webDist
+    into 'src/main/assets/web'
+}
+tasks.named('preBuild') { dependsOn copyWeb }

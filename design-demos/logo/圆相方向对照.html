@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>禅修 logo · 圆相方向对照</title>
+<style>
+  :root {
+    --ink: #17150F;
+    --dim: #6B6355;
+    --line: rgba(23,21,15,.14);
+    --gold: #E8B54A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #F4F1EA;
+    color: var(--ink);
+    font: 15px/1.75 -apple-system, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    padding: 44px 48px 60px;
+  }
+  h1 { font-size: 26px; letter-spacing: .5px; margin-bottom: 6px; }
+  .lead { color: var(--dim); max-width: 62ch; margin-bottom: 8px; }
+  .note {
+    color: var(--dim); font-size: 13px; border-left: 2px solid var(--gold);
+    padding-left: 12px; margin: 0 0 34px; max-width: 74ch;
+  }
+  .dir { margin-bottom: 44px; }
+  .dir-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .dir-name { font-size: 19px; font-weight: 700; }
+  .dir-tag {
+    font-size: 11px; letter-spacing: 1.5px; color: #8A7A45;
+    border: 1px solid rgba(138,122,69,.4); border-radius: 999px; padding: 2px 9px;
+  }
+  .dir-why { color: var(--dim); font-size: 13.5px; margin-bottom: 14px; max-width: 76ch; }
+  .grid { display: flex; gap: 18px; flex-wrap: wrap; }
+  .cand { width: 232px; }
+  .shot { border-radius: 16px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 10px 26px rgba(0,0,0,.10); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .cand-name { font-weight: 700; font-size: 14px; margin-top: 10px; }
+  .cand-note { color: var(--dim); font-size: 12.5px; line-height: 1.6; }
+  .pair { display: flex; gap: 10px; margin-top: 8px; }
+  .pair .shot { width: 84px; border-radius: 10px; }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1px solid rgba(0,0,0,.16); }
+</style>
+</head>
+<body>
+  <h1>禅修 · 图标方向</h1>
+  <p class="lead">去掉圆里的十字，改以禅宗圆相为主体。三种画法，每种两笔法差异；每款出黑金与金黄两版。</p>
+  <p class="note">
+    圆相的依据来自本地人物材料，不是想象：它是师父画给弟子的<b>图</b>，不是可依样画的谱——
+    仰山把国师传下的九十七个圆相本一览便烧了，说「但用得，不可执本也」（X1600）。
+    所以图形要保留<b>一笔落下的痕迹</b>，内部留白是「无」，不能塞满。
+  </p>
+
+  <div id="dirs"></div>
+
+<script>
+const DIRS = [
+  {
+    id: 'A', name: '一笔圆相', tag: '最传统',
+    why: '一笔画成的圆。起笔顿、收笔出锋，缺口留着不闭合——参不透本就是禅的状态。内部全空。',
+    cands: [
+      { file: 'a1-enso-brush', title: 'A1 · 笔意', note: '起笔最重、行笔渐收、末端出锋。最像手写的圆相，人味最足；小尺寸下收笔的锋可能糊。' },
+      { file: 'a2-enso-even', title: 'A2 · 匀笔', note: '起收接近、线宽匀、缺口规整。更像符号，小尺寸最稳；少了一点「一笔」的味道。' },
+    ],
+  },
+  {
+    id: 'B', name: '闭相', tag: '最庄重',
+    why: '缺口收到一两度，两端几乎相接——不像手写，更像一枚法轮或印记。庄重，小尺寸也最稳。',
+    cands: [
+      { file: 'b1-closed-brush', title: 'B1 · 闭相带锋', note: '几乎闭合但仍留一笔锋。介于「写」与「刻」之间，气质安静。' },
+      { file: 'b2-closed-even', title: 'B2 · 闭相匀笔', note: '完全闭合、线宽匀，像一枚印记。最稳、最像图标；也最没有笔意。' },
+    ],
+  },
+  {
+    id: 'C', name: '内点', tag: '最简省',
+    why: '大圆相之内再置一点——孤轮独照。留白最多，「无」最显。',
+    cands: [
+      { file: 'c1-dual-dot', title: 'C1 · 内点', note: '圆相中一点。极简、极静，禅意直给；缺点是容易读成「加载点」。' },
+      { file: 'c2-brush-dot', title: 'C2 · 笔意+点', note: '一笔圆相，中心再置一点。既有落笔的痕迹，又有中心的一点；比 C1 多一分生气。' },
+    ],
+  },
+]
+
+const dirs = document.getElementById('dirs')
+DIRS.forEach(d => {
+  const sec = document.createElement('section')
+  sec.className = 'dir'
+  sec.innerHTML = `
+    <div class="dir-head"><span class="dir-name">${d.id} · ${d.name}</span><span class="dir-tag">${d.tag}</span></div>
+    <p class="dir-why">${d.why}</p>
+    <div class="grid">${d.cands.map(c => `
+      <div class="cand">
+        <div class="shot"><img src="${c.file}-black.svg" alt="${c.title}"></div>
+        <div class="pair">
+          <div class="shot"><img src="${c.file}-black.svg" alt=""></div>
+          <div class="shot"><img src="${c.file}-gold.svg" alt=""></div>
+        </div>
+        <div class="cand-name">${c.title}</div>
+        <div class="cand-note">${c.note}</div>
+        <div class="cand-note" style="margin-top:6px">
+          <span class="swatch" style="background:#15130F"></span>黑金
+          <span class="swatch" style="background:#E8B54A;margin-left:8px"></span>金黄
+        </div>
+      </div>`).join('')}</div>`
+  dirs.appendChild(sec)
+})
+</script>
+</body>
+</html>

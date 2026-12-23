@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#15130F</color>
+    <string name="app_name">禅修</string>
+    <style name="Theme.Chanxiu" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#15130F</item>
+        <item name="android:statusBarColor">#15130F</item>
+        <item name="android:navigationBarColor">#15130F</item>
+        <item name="android:colorAccent">#8C7A5C</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

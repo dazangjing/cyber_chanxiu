@@ -1,0 +1,2693 @@
+/* 禅修 · 晨光禅院（浅） / 墨夜（默认） / 夜修（深）
+ *
+ * 设计说明见 docs/design/ui-redesign.md。
+ *
+ * 三条原则：
+ *   1. 色彩只放在内容层，功能层（顶栏/标签栏/按钮文字）保持单色
+ *   2. 自己的话用无衬线，师父的话（经典原文）用衬线——排版即语义
+ *   3. 分组靠面与留白，不靠满屏 1px 线
+ *
+ * 三套主题：
+ *   晨光 dawn —— 亮底，冷调灰蓝
+ *   墨夜 ink  —— 暖调墨黑，宣纸与墨的感觉（**默认**）
+ *   夜修 night —— 冷调深蓝，像夜空与深水
+ *
+ * 切换方式：<html data-theme="ink">；未设置时按系统偏好兜底。
+ */
+
+:root {
+  /* ── 安全区 ────────────────────────────────────────────
+     统一入口：所有地方只读这四个变量，不直接写 env()。
+     理由：env(safe-area-inset-*) 在部分宿主里取不到值
+     （Android 10 以下的 WebView、鸿蒙的 ArkWeb），
+     那样刘海/导航栏就会顶到内容。
+     宿主若能拿到精确的安全区，用 inline style 覆盖这四个变量即可
+     （inline style 优先级高于本规则），页面不用改。 */
+  --sa-top: env(safe-area-inset-top, 0px);
+  --sa-bottom: env(safe-area-inset-bottom, 0px);
+  --sa-left: env(safe-area-inset-left, 0px);
+  --sa-right: env(safe-area-inset-right, 0px);
+
+  /* 香轮轨道（未走过的部分）：与进度同色，只更淡 */
+  --accent-track: rgba(226, 72, 61, 0.16);
+
+  /* ── 底与面 ───────────────────────────────────────── */
+  --bg-1: #EEF3F6;
+  --bg-2: #F6F9FA;
+  --bg-3: #FFFFFF;
+  --bg: #E9EFF3;
+  --surface: #FFFFFF;
+  --surface-2: #F1F6F8;
+  --card: rgba(16, 32, 44, 0.04);
+
+  /* ── 字 ───────────────────────────────────────────── */
+  --ink: #10202C;
+  --ink-dim: #3C5566;
+  --ink-faint: #566D7E;
+
+  /* ── 线 ───────────────────────────────────────────── */
+  --line: rgba(16, 32, 44, 0.14);
+  --line-soft: rgba(16, 32, 44, 0.08);
+
+  /* ── 强调色：一个颜色一个意思 ───────────────────────── */
+  --accent: #E2483D;          /* 朱丹 · 行动 / 进行中 */
+  --accent-soft: rgba(226, 72, 61, 0.12);
+  --accent-ink: #FFFFFF;
+  --accent-2: #2A5BD7;        /* 靛青 · 信息 / 结构 */
+  --accent-2-soft: rgba(42, 91, 215, 0.12);
+  --accent-3: #B0700F;        /* 藤黄 · 香 / 时间（深一档，满足 3:1） */
+  --accent-3-soft: rgba(224, 149, 43, 0.14);
+  --accent-4: #0A7D71;        /* 石绿 · 安 / 完成（深一档） */
+  --accent-4-soft: rgba(14, 156, 140, 0.13);
+  --danger: #C2410C;
+
+  /* ── 材质与影 ─────────────────────────────────────── */
+  --glass: rgba(246, 249, 250, 0.78);
+  --shadow-1: 0 1px 2px rgba(16, 32, 44, 0.05), 0 6px 18px rgba(16, 32, 44, 0.06);
+  --shadow-2: 0 10px 30px rgba(16, 32, 44, 0.10);
+  --shadow-accent: 0 8px 20px rgba(226, 72, 61, 0.26);
+
+  /* ── 圆角与字 ─────────────────────────────────────── */
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+
+/* ══════════════════════════════════════════════════════
+   墨夜（默认）：暖调墨黑
+   ──────────────────────────────────────────────────────
+   与「夜修」的差别是**色温**：夜修偏冷蓝（夜空、深水），
+   墨夜偏暖褐（松烟墨、旧纸、砚台）。两套深色各有所指，
+   不是同一个东西换个亮度。
+   ══════════════════════════════════════════════════════ */
+
+:root[data-theme='ink'] {
+  /* 香轮轨道：朱丹的淡版，整圈同色 */
+  --accent-track: rgba(217, 106, 92, 0.20);
+  /* ── 底与面 ───────────────────────────────────────────
+     暖调墨黑。深色下层次靠「底与面的明度差 + 一条细边线」，
+     不靠亮度堆叠——墨黑上阴影几乎看不见，面差就是唯一可靠的分层手段。
+     Apple dark-mode.md：base 暗（后退）、elevated 亮（前进）。
+     底面差：#15130F → #24211B = 1.156:1（原来只有 1.105:1，糊成一片）。 */
+  --bg-1: #15130F;
+  --bg-2: #24211B;
+  --bg-3: #2D2922;
+  --bg: #100E0B;
+  --surface: #24211B;
+  --surface-2: #2D2922;
+  --card: rgba(237, 231, 220, 0.05);
+
+  /* ── 字 ───────────────────────────────────────────────
+     柔化的暖白，不是纯白：纯白在墨黑上会发亮刺眼。
+     正文 12.6:1、次级 7.6:1、弱化 6.0:1。
+     弱化文字常出现在卡片面上（面比底亮），所以按面上的对比度定：
+     底上 6.03:1、面上 5.22:1——原来的 4.84/4.19 在卡面上偏弱。 */
+  --ink: #DDD4C3;
+  --ink-dim: #AEA496;
+  --ink-faint: #9B9282;
+
+  --line: rgba(221, 212, 195, 0.15);
+  --line-soft: rgba(221, 212, 195, 0.08);
+
+  /* ── 强调色 ───────────────────────────────────────────
+     原来四个色全是 S82~100% 的霓虹（珊瑚粉/亮蓝/亮金/亮青），
+     在暖褐底上互相打架——这正是「深色底 + 霓虹彩色」那种模板观感的来源。
+     Apple color.md：深色环境下颜色本身就显得亮而饱和，要主动压下来。
+
+     现在：朱丹是唯一的主角（S62%，明度 61%）；
+     三个香色是状态色，只在小面积出现，明度压到 41~62% 一档，
+     彼此可辨，但谁也不抢戏。 */
+  --accent: #D96A5C;          /* 朱丹 · 行动 / 进行中   5.45:1 */
+  --accent-soft: rgba(217, 106, 92, 0.15);
+  --accent-ink: #2A0E09;
+  --accent-2: #728DCA;        /* 靛青 · 信息 / 结构     5.63:1 */
+  --accent-2-soft: rgba(114, 141, 202, 0.15);
+  --accent-3: #BF9540;        /* 藤黄 · 香 / 时间       6.70:1 */
+  --accent-3-soft: rgba(191, 149, 64, 0.16);
+  --accent-4: #479A8C;        /* 石绿 · 安 / 完成       5.54:1 */
+  --accent-4-soft: rgba(71, 154, 140, 0.15);
+  --danger: #E07A63;
+
+  /* 功能层：近不透明。墨黑本来就暗，模糊带来的信息极少，
+     反而把底下的内容搅浑——改成「几乎不透明 + 细边线」更干净。 */
+  --glass: rgba(21, 19, 15, 0.92);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.34), 0 8px 22px rgba(0, 0, 0, 0.30);
+  --shadow-2: 0 12px 34px rgba(0, 0, 0, 0.46);
+  --shadow-accent: 0 8px 22px rgba(217, 106, 92, 0.26);
+}
+
+/* ══════════════════════════════════════════════════════
+   夜修：冷调深蓝
+   ══════════════════════════════════════════════════════ */
+
+:root[data-theme='night'] {
+  --accent-track: rgba(224, 108, 92, 0.20);
+  --bg-1: #0F1B28;
+  --bg-2: #16263A;
+  --bg-3: #1E3350;
+  --bg: #132234;
+  --surface: #1A2B40;
+  --surface-2: #22384F;
+  --card: rgba(255, 255, 255, 0.06);
+
+  --ink: #EFF5FA;
+  --ink-dim: #B3C6D6;
+  --ink-faint: #93A9BC;
+
+  --line: rgba(255, 255, 255, 0.14);
+  --line-soft: rgba(255, 255, 255, 0.07);
+
+  --accent: #E06C5C;          /* 朱丹 · 行动 / 进行中   5.36:1 */
+  --accent-soft: rgba(224, 108, 92, 0.15);
+  --accent-ink: #2A0E09;
+  --accent-2: #6C93D5;        /* 靛青 · 信息 / 结构     5.61:1 */
+  --accent-2-soft: rgba(108, 147, 213, 0.15);
+  --accent-3: #C19733;        /* 藤黄 · 香 / 时间       6.41:1 */
+  --accent-3-soft: rgba(193, 151, 51, 0.16);
+  --accent-4: #359F8D;        /* 石绿 · 安 / 完成       5.38:1 */
+  --accent-4-soft: rgba(53, 159, 141, 0.15);
+  --danger: #E07A63;
+
+  --glass: rgba(19, 34, 52, 0.76);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 8px 22px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 12px 34px rgba(0, 0, 0, 0.42);
+  --shadow-accent: 0 8px 22px rgba(224, 108, 92, 0.26);
+}
+
+/* ══════════════════════════════════════════════════════
+   黄檗：黄檗宗（临济正宗）—— 土黄的寺院墙与老柏
+   ──────────────────────────────────────────────────────
+   暖而亮的一套。底色取黄檗山土墙的暖黄，
+   不是宣纸的白——宣纸是「晨光」，这里要的是砖石的旧黄。
+   ══════════════════════════════════════════════════════ */
+
+:root[data-theme='huangbo'] {
+  --accent-track: rgba(200, 49, 32, 0.16);
+  --bg-1: #F5EFE1;
+  --bg-2: #FAF5E9;
+  --bg-3: #FFFFFF;
+  --bg: #EDE4D0;
+  --surface: #FCF8EE;
+  --surface-2: #EFE6D2;
+  --card: rgba(42, 30, 19, 0.04);
+
+  --ink: #2A1E13;
+  --ink-dim: #564839;
+  --ink-faint: #75695C;
+
+  --line: rgba(42, 30, 19, 0.14);
+  --line-soft: rgba(42, 30, 19, 0.08);
+
+  --accent: #C83120;
+  --accent-soft: rgba(200, 49, 32, 0.12);
+  --accent-ink: #FFFFFF;
+  --accent-2: #3361CF;
+  --accent-2-soft: rgba(51, 97, 207, 0.12);
+  --accent-3: #896113;
+  --accent-3-soft: rgba(137, 97, 19, 0.14);
+  --accent-4: #1C7865;
+  --accent-4-soft: rgba(28, 120, 101, 0.13);
+  --danger: #B42318;
+
+  --glass: rgba(250, 245, 233, 0.80);
+  --shadow-1: 0 1px 2px rgba(42, 30, 19, 0.05), 0 6px 18px rgba(42, 30, 19, 0.07);
+  --shadow-2: 0 10px 30px rgba(42, 30, 19, 0.12);
+  --shadow-accent: 0 8px 20px rgba(200, 49, 32, 0.24);
+}
+
+/* ══════════════════════════════════════════════════════
+   汝窑：宋代汝窑天青釉——「雨过天青云破处」
+   ──────────────────────────────────────────────────────
+   冷而柔的一套。底色是那层薄釉，青里带一点灰，
+   不做青瓷那种鲜亮——汝窑本来就是温润的。
+   ══════════════════════════════════════════════════════ */
+
+:root[data-theme='ruyao'] {
+  --accent-track: rgba(200, 49, 32, 0.16);
+  --bg-1: #E2EDEA;
+  --bg-2: #EDF4F2;
+  --bg-3: #FFFFFF;
+  --bg: #D7E5E1;
+  --surface: #F2F8F6;
+  --surface-2: #D3E3DF;
+  --card: rgba(20, 35, 41, 0.04);
+
+  --ink: #142329;
+  --ink-dim: #3C4F57;
+  --ink-faint: #5D6C74;
+
+  --line: rgba(20, 35, 41, 0.14);
+  --line-soft: rgba(20, 35, 41, 0.08);
+
+  --accent: #C83120;
+  --accent-soft: rgba(200, 49, 32, 0.12);
+  --accent-ink: #FFFFFF;
+  --accent-2: #3361CF;
+  --accent-2-soft: rgba(51, 97, 207, 0.12);
+  --accent-3: #896113;
+  --accent-3-soft: rgba(137, 97, 19, 0.14);
+  --accent-4: #1C7865;
+  --accent-4-soft: rgba(28, 120, 101, 0.13);
+  --danger: #B42318;
+
+  --glass: rgba(242, 247, 246, 0.80);
+  --shadow-1: 0 1px 2px rgba(20, 35, 41, 0.05), 0 6px 18px rgba(20, 35, 41, 0.07);
+  --shadow-2: 0 10px 30px rgba(20, 35, 41, 0.12);
+  --shadow-accent: 0 8px 20px rgba(200, 49, 32, 0.24);
+}
+
+/* ══════════════════════════════════════════════════════
+   枯木：枯山水与枯木禅——枯枝、苔石
+   ──────────────────────────────────────────────────────
+   中而暗、几乎无彩的一套。取枯山水的「枯」那一半：
+   去掉青苔的青，只剩木石的灰。
+   与墨夜的分别——墨夜是暖褐（松烟墨、旧纸），这里近乎中性。
+   ══════════════════════════════════════════════════════ */
+
+:root[data-theme='kumoku'] {
+  --accent-track: rgba(214, 113, 102, 0.20);
+  --bg-1: #1A1A17;
+  --bg-2: #22221C;
+  --bg-3: #2E2E26;
+  --bg: #131310;
+  --surface: #26261F;
+  --surface-2: #32322A;
+  --card: rgba(237, 237, 232, 0.05);
+
+  --ink: #EDEDE8;
+  --ink-dim: #BBBAAC;
+  --ink-faint: #939380;
+
+  --line: rgba(237, 237, 232, 0.14);
+  --line-soft: rgba(237, 237, 232, 0.07);
+
+  --accent: #D67166;
+  --accent-soft: rgba(214, 113, 102, 0.15);
+  --accent-ink: #2A0E09;
+  --accent-2: #7791C5;
+  --accent-2-soft: rgba(119, 145, 197, 0.15);
+  --accent-3: #BE9A50;
+  --accent-3-soft: rgba(190, 154, 80, 0.16);
+  --accent-4: #549C78;
+  --accent-4-soft: rgba(84, 156, 120, 0.15);
+  --danger: #E07A63;
+
+  --glass: rgba(26, 26, 23, 0.90);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 8px 22px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 12px 34px rgba(0, 0, 0, 0.42);
+  --shadow-accent: 0 8px 22px rgba(214, 113, 102, 0.24);
+}
+
+/* 无 JS 时（<html> 上没有 data-theme）按系统偏好兜底 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg-1: #0F1B28;
+    --bg-2: #16263A;
+    --bg-3: #1E3350;
+    --bg: #132234;
+    --surface: #1A2B40;
+    --surface-2: #22384F;
+    --card: rgba(255, 255, 255, 0.06);
+
+    --ink: #EFF5FA;
+    --ink-dim: #B3C6D6;
+    --ink-faint: #93A9BC;
+
+    --line: rgba(255, 255, 255, 0.14);
+    --line-soft: rgba(255, 255, 255, 0.07);
+
+    --accent: #FF7E6B;
+    --accent-soft: rgba(255, 126, 107, 0.16);
+    --accent-ink: #2A0E09;
+    --accent-2: #7AA2FF;
+    --accent-2-soft: rgba(122, 162, 255, 0.16);
+    --accent-3: #F5BC5C;
+    --accent-3-soft: rgba(245, 188, 92, 0.16);
+    --accent-4: #3ED5C2;
+    --accent-4-soft: rgba(62, 213, 194, 0.16);
+    --danger: #FF8F6B;
+
+    --glass: rgba(19, 34, 52, 0.76);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 8px 22px rgba(0, 0, 0, 0.28);
+    --shadow-2: 0 12px 34px rgba(0, 0, 0, 0.42);
+    --shadow-accent: 0 8px 22px rgba(255, 126, 107, 0.28);
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* hidden 属性必须胜过类选择器的 display，否则覆盖层会一直显示 */
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  background: linear-gradient(168deg, var(--bg-2) 0%, var(--bg-1) 46%, var(--bg) 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+body { display: flex; flex-direction: column; }
+
+/* 顶部一层极淡的晨光，给深色底一点生气 */
+body::before {
+  background: radial-gradient(120% 60% at 50% 0%, var(--accent-3-soft), transparent 70%);
+  content: "";
+  inset: 0 0 auto 0;
+  height: 320px;
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
+:root[data-theme='night'] body::before {
+  background: radial-gradient(120% 60% at 50% 0%, rgba(122, 162, 255, 0.16), transparent 72%);
+}
+/* 墨夜：功能层降饱和。
+   saturate(180%) 是为浅底上的彩色内容准备的——底下滚过去的卡片带着颜色，
+   顶栏跟着一起饱和才显得通透。墨黑上底下的内容本来就暗，
+   再放大饱和度只会把滚过的暖色搅浑，顶栏像蒙了一层脏纱。 */
+:root[data-theme='ink'] .topbar,
+:root[data-theme='ink'] .footbar {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* 墨夜：关掉顶部那层光晕。
+   墨黑本身已经是暖的，再洒一层暖黄只会把顶栏文字的底搅浑
+   （浅字压在偏黄的底上，对比不干净）。
+   Apple color.md：内容层要清晰，不要拿氛围色去糊。 */
+:root[data-theme='ink'] body::before {
+  background: none;
+}
+
+.app { display: flex; flex-direction: column; min-height: 100%; position: relative; z-index: 1; }
+
+/* ══════════════════════════════════════════════════════
+   顶栏与标签：浮动的功能层（毛玻璃，单色）
+   ══════════════════════════════════════════════════════ */
+
+.topbar {
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: var(--glass);
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex: none;
+  gap: 14px;
+  /* 顶部安全区：刘海 / 灵动岛 / 挖孔屏。
+     没有这一行，iOS 上顶栏会被状态栏压住，标签点不动。
+     env() 在不支持的浏览器上回退为 0，所以桌面端不受影响。 */
+  padding-top: calc(14px + var(--sa-top));
+  padding-left: max(20px, var(--sa-left));
+  padding-right: max(20px, var(--sa-right));
+  padding-bottom: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand {
+  color: var(--ink);
+  flex: none;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  margin-left: auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  background: none;
+  border: none;
+  border-radius: 999px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  flex: none;
+  font-family: var(--sans);
+  font-size: 14px;
+  padding: 8px 13px;
+  transition: background .18s ease, color .18s ease, transform .12s ease;
+  white-space: nowrap;
+}
+
+.tab:hover { background: var(--card); color: var(--ink); }
+.tab:active { transform: scale(0.96); }
+
+.tab.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ══════════════════════════════════════════════════════
+   视图与通用文字层级
+   ══════════════════════════════════════════════════════ */
+
+.view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 20px 28px;
+  /* 横屏时内容也要让开侧边的刘海/挖孔 */
+  padding-left: max(20px, var(--sa-left));
+  padding-right: max(20px, var(--sa-right));
+  -webkit-overflow-scrolling: touch;
+}
+
+.sec-title {
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin: 22px 0 0;
+}
+
+.sec-sub {
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin: 30px 0 10px;
+}
+
+.setup-note {
+  color: var(--ink-faint);
+  font-size: 12.5px;
+  line-height: 1.9;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.notecap {
+  color: var(--ink-faint);
+  font-size: 12.5px;
+  line-height: 1.85;
+  margin: 10px 0;
+}
+
+.empty {
+  color: var(--ink-faint);
+  font-size: 14px;
+  padding: 26px 0;
+  text-align: center;
+}
+
+.empty.small { font-size: 12.5px; padding: 14px 0; }
+
+/* ══════════════════════════════════════════════════════
+   按钮：层级用样式区分，不用大小
+   ══════════════════════════════════════════════════════ */
+
+.primary {
+  align-self: center;
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+  box-shadow: var(--shadow-accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin: 22px 0 0;
+  min-height: 48px;
+  padding: 12px 34px;
+  transition: transform .12s ease, filter .18s ease;
+}
+
+.primary:hover { filter: brightness(1.05); }
+.primary:active { transform: scale(0.97); }
+
+.ghost {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 10px 18px;
+  transition: background .16s ease, color .16s ease, transform .12s ease;
+}
+
+.ghost:hover { background: var(--card); color: var(--ink); }
+.ghost:active { transform: scale(0.97); }
+
+.ghost:disabled {
+  background: none;
+  border-color: var(--line-soft);
+  color: var(--ink-faint);
+  cursor: default;
+  opacity: .55;
+}
+
+.ghost.danger { color: var(--danger); }
+.ghost.danger:hover { background: var(--accent-soft); color: var(--danger); }
+
+.ghost.danger-text {
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink-faint);
+  display: inline-block;
+  font-size: 11.5px;
+  margin-top: 22px;
+  padding: 4px 0;
+}
+
+.ghost.danger-text:hover { background: none; border-bottom-color: var(--danger); color: var(--danger); }
+
+.mini {
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 7px 12px;
+  transition: background .16s ease, color .16s ease, transform .12s ease;
+}
+
+.mini:hover { background: var(--card); color: var(--ink); }
+.mini:active { border-color: var(--accent); color: var(--accent); transform: scale(0.97); }
+.mini.more { margin-top: 8px; }
+
+/* ══════════════════════════════════════════════════════
+   「此刻」——香轮 + 会呼吸的字
+   ══════════════════════════════════════════════════════ */
+
+.now {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 170px);
+  padding-top: 18px;
+}
+
+.now-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.now-head {
+  align-items: baseline;
+  display: flex;
+  gap: 12px;
+}
+
+.now-scent {
+  background: var(--accent-3-soft);
+  border-radius: 999px;
+  color: var(--accent-3);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+}
+
+.now-phase {
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.now-count {
+  color: var(--ink-faint);
+  font-size: 12px;
+  margin-left: auto;
+}
+
+/* 签名元素「香轮」：本支香的进度，一息一涨落 */
+.now-dial {
+  display: flex;
+  justify-content: center;
+  margin: 26px 0 6px;
+}
+
+.dial-ring {
+  background:
+    conic-gradient(var(--accent) calc(var(--p, 0) * 1%), var(--line-soft) 0);
+  border-radius: 50%;
+  height: 210px;
+  padding: 9px;
+  position: relative;
+  width: 210px;
+}
+
+.dial-inner {
+  align-items: center;
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+.dial-time {
+  color: var(--ink);
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.1;
+}
+
+.dial-label {
+  color: var(--ink-faint);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.dial-ring::after {
+  animation: breathe 4s ease-in-out infinite;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  content: "";
+  inset: -9px;
+  opacity: .28;
+  pointer-events: none;
+  position: absolute;
+}
+
+@keyframes breathe {
+  /* 深底上的光晕要收着点：6px 的朱丹晕在进度高时叠在实环上，看着脏 */
+  0%, 100% { opacity: .12; transform: scale(.97); }
+  50% { opacity: .28; transform: scale(1.03); }
+}
+
+.progress {
+  background: var(--line-soft);
+  border-radius: 999px;
+  height: 6px;
+  margin: 16px 0 0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, var(--accent-3), var(--accent));
+  border-radius: 999px;
+  height: 100%;
+  transition: width .6s linear;
+}
+
+.now-cue {
+  color: var(--ink);
+  font-size: clamp(32px, 9vw, 46px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  margin: 24px 0 4px;
+  text-align: center;
+}
+
+.now-role {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  margin: 22px 0 0;
+  padding: 14px 16px;
+}
+
+.role-row {
+  display: flex;
+  font-size: 13.5px;
+  gap: 14px;
+  line-height: 2;
+}
+
+.role-row .k {
+  color: var(--ink-faint);
+  flex: none;
+  width: 2.6em;
+}
+
+.role-row .v { color: var(--ink-dim); }
+.role-row.is-sub .v { color: var(--ink-faint); }
+
+.next-line {
+  color: var(--ink-faint);
+  font-size: 12.5px;
+  margin-top: auto;
+  padding-top: 26px;
+}
+
+.halted .now-cue { color: var(--ink-faint); }
+.halted .dial-ring { --p: 0; }
+
+/* ══════════════════════════════════════════════════════
+   「日程」
+   ══════════════════════════════════════════════════════ */
+
+.sched-title {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 26px 0 4px;
+}
+
+.daychips { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+
+.daychip {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink-faint);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 7px 14px;
+  transition: background .16s ease, color .16s ease, transform .12s ease;
+}
+
+.daychip:hover { color: var(--ink); }
+.daychip:active { transform: scale(0.96); }
+
+.daychip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.row {
+  align-items: baseline;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.row:last-child { border-bottom: none; }
+
+.row .clock {
+  color: var(--ink-faint);
+  flex: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  width: 3.8em;
+}
+
+.row .body { flex: 1; min-width: 0; }
+
+.row .nm {
+  color: var(--ink-dim);
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: .5px;
+}
+
+.row .sub {
+  color: var(--ink-faint);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.row.current {
+  background: var(--accent-soft);
+  border-radius: var(--r-md);
+  border-bottom-color: transparent;
+  margin: 0 -10px;
+  padding: 14px 10px;
+}
+
+.row.current .nm { color: var(--ink); font-weight: 600; }
+.row.current .clock { color: var(--accent); font-weight: 600; }
+
+.row.compressed .nm::after {
+  background: var(--accent-2-soft);
+  border-radius: 4px;
+  color: var(--accent-2);
+  content: "压";
+  font-size: 10px;
+  margin-left: 6px;
+  padding: 1px 5px;
+}
+
+/* ══════════════════════════════════════════════════════
+   「仪轨」
+   ══════════════════════════════════════════════════════ */
+
+.lib-search {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  font-family: var(--sans);
+  /* 16px 是 iOS 的分界线：小于它 Safari 会在聚焦时自动放大整个页面，
+     放大后用户得再点一次才能输入——两端行为不一致的经典来源。 */
+  font-size: 16px;
+  margin-top: 22px;
+  padding: 11px 14px;
+  width: 100%;
+}
+
+.lib-search:focus {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 3px var(--accent-2-soft);
+  outline: none;
+}
+
+.lib-search::placeholder { color: var(--ink-faint); }
+
+.lib-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 8px;
+}
+
+.cat {
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ink-faint);
+  cursor: pointer;
+  font-size: 12.5px;
+  padding: 6px 12px;
+  transition: background .16s ease, color .16s ease;
+}
+
+.cat:hover { color: var(--ink-dim); }
+.cat.active {
+  background: var(--accent-2-soft);
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.lib-row {
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  gap: 12px;
+  padding: 13px 0;
+}
+
+.lib-row:last-child { border-bottom: none; }
+
+.lib-row .nm {
+  color: var(--ink-dim);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .5px;
+}
+
+.lib-row .meta {
+  color: var(--ink-faint);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.lib-row .badge {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-faint);
+  flex: none;
+  font-size: 10.5px;
+  height: fit-content;
+  padding: 2px 8px;
+}
+
+/* ══════════════════════════════════════════════════════
+   「档案」：统计、列表、趋势、维度
+   ══════════════════════════════════════════════════════ */
+
+.archive-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  margin-top: 12px;
+}
+
+.stat {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  padding: 14px 12px;
+}
+
+.stat .n {
+  color: var(--ink);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: .5px;
+  line-height: 1.15;
+}
+
+.stat .l {
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  margin-top: 4px;
+}
+
+/* 历史条目 */
+.hrow {
+  align-items: baseline;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  transition: background .16s ease;
+}
+
+.hrow:hover .nm { color: var(--ink); }
+
+.hrow.sel {
+  background: var(--accent-soft);
+  border-radius: var(--r-sm);
+  border-bottom-color: transparent;
+  margin: 0 -10px;
+  padding: 14px 10px;
+}
+
+.hd { color: var(--ink-faint); font-size: 12px; width: 3.4em; }
+.ht { color: var(--ink-dim); font-size: 12px; width: 3.4em; }
+.hm { color: var(--ink-dim); font-size: 13px; width: 4em; }
+.hs { color: var(--ink-faint); flex: 1; font-size: 11.5px; }
+.hg {
+  color: var(--accent);
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+  width: 1.6em;
+  text-align: right;
+}
+
+/* 趋势 */
+.trend { margin-top: 14px; }
+
+.trend-row {
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--accent-2);
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.trend-row:last-of-type { border-bottom: none; }
+
+.trend-label {
+  color: var(--ink-dim);
+  flex: none;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  width: 5.2em;
+}
+
+.trend-range {
+  color: var(--ink-faint);
+  flex: none;
+  font-size: 10.5px;
+  white-space: nowrap;
+  width: 6.4em;
+  text-align: right;
+}
+
+.spark { flex: 1; height: 34px; min-width: 0; overflow: visible; }
+
+.trend-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 18px;
+}
+
+.trend-sum span { color: var(--ink-dim); font-size: 12.5px; }
+.trend-sum i { color: var(--ink-faint); font-style: normal; margin-right: 7px; }
+
+/* 分析 */
+.an-list { margin-top: 4px; }
+
+.an-row {
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.an-row:last-child { border-bottom: none; }
+
+.an-num {
+  color: var(--accent);
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  width: 1em;
+}
+
+.an-label {
+  color: var(--ink-dim);
+  flex: none;
+  font-size: 13px;
+  width: 7.5em;
+}
+
+.an-bar {
+  background: var(--line-soft);
+  border-radius: 999px;
+  flex: 1 1 auto;
+  height: 6px;
+  overflow: hidden;
+}
+
+.an-bar-fill {
+  background: linear-gradient(90deg, var(--accent-2), var(--accent-4));
+  border-radius: 999px;
+  display: block;
+  height: 100%;
+  transition: width .4s ease;
+}
+
+.an-count {
+  color: var(--ink-faint);
+  flex: none;
+  font-size: 11.5px;
+  width: 2em;
+  text-align: right;
+}
+
+.dim-grid {
+  display: grid;
+  grid-template-columns: 1fr repeat(5, 2.4em);
+  margin-top: 4px;
+}
+
+.dim-h {
+  color: var(--ink-faint);
+  font-size: 11px;
+  padding: 4px 0 6px;
+  text-align: center;
+}
+
+.dim-name {
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink-dim);
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.dim-cell {
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  padding: 8px 0;
+  text-align: center;
+}
+
+.dim-cell.zero { color: var(--ink-faint); opacity: .45; }
+
+/* 详情 */
+.detail {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  margin-top: 20px;
+  padding: 18px 16px 20px;
+}
+
+.detail-head { align-items: baseline; display: flex; gap: 14px; }
+
+.detail-title {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+
+.detail-grade {
+  color: var(--accent);
+  font-size: 26px;
+  font-weight: 700;
+  margin-left: auto;
+}
+
+.detail-note {
+  color: var(--ink-faint);
+  font-size: 12.5px;
+  line-height: 1.8;
+  margin: 10px 0 18px;
+}
+
+.dim {
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  margin-top: 8px;
+  padding: 12px 14px;
+}
+
+.dim-head { align-items: baseline; display: flex; gap: 12px; }
+
+.dim-label {
+  color: var(--ink-dim);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dim-state {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+  margin-left: auto;
+}
+
+.dim-detail {
+  color: var(--ink-dim);
+  font-size: 12.5px;
+  line-height: 1.8;
+  margin-top: 6px;
+}
+
+.dim-src {
+  color: var(--ink-faint);
+  font-size: 10.5px;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+
+/* ══════════════════════════════════════════════════════
+   禅修手记（自述 + 录音，见 ADR-007）
+   ══════════════════════════════════════════════════════ */
+
+.note-entry {
+  align-items: center;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+
+.note-entry-hint { color: var(--ink-faint); font-size: 12px; }
+
+.notepanel {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  margin: 18px 0 0;
+  padding: 18px 16px 20px;
+}
+
+.notepanel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+.nf { margin-top: 18px; }
+
+.nf-label {
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.nf-input {
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-family: var(--sans);
+  /* 同 .lib-search：iOS 上小于 16px 会自动放大页面 */
+  font-size: 16px;
+  line-height: 1.75;
+  padding: 10px 12px;
+  resize: vertical;
+  width: 100%;
+}
+
+.nf-input:focus {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 3px var(--accent-2-soft);
+  outline: none;
+}
+
+.nf-input::placeholder { color: var(--ink-faint); }
+
+.rating { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+
+.ropt {
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink-faint);
+  cursor: pointer;
+  font-size: 15px;
+  padding: 8px 14px;
+  transition: background .16s ease, color .16s ease, transform .12s ease;
+}
+
+.ropt:active { transform: scale(0.96); }
+
+.ropt .rlab { color: var(--ink-faint); font-size: 11px; margin-left: 5px; }
+
+.ropt.on {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ropt.on .rlab { color: var(--accent); }
+
+.rec {
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  margin-top: 20px;
+  padding: 14px 16px;
+}
+
+.rec-head { align-items: baseline; display: flex; gap: 12px; margin-bottom: 8px; }
+
+.rec-title {
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.rec-time {
+  color: var(--ink-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.rec-partial {
+  border-left: 2px solid var(--accent);
+  color: var(--ink-dim);
+  font-size: 14px;
+  line-height: 1.85;
+  margin-top: 10px;
+  padding-left: 12px;
+}
+
+.storage-list { margin-top: 4px; }
+
+.storage-row {
+  align-items: baseline;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.sr-label { color: var(--ink-dim); font-size: 13px; }
+.storage-row .sr-label { flex: 1; min-width: 0; }
+.storage-row .ghost { flex-shrink: 0; white-space: nowrap; }
+
+/* ══════════════════════════════════════════════════════
+   点评：与自述、观测并列的第三节
+   ══════════════════════════════════════════════════════ */
+
+.report {
+  border-top: 1px solid var(--line-soft);
+  margin-top: 22px;
+  padding-top: 16px;
+}
+
+.report-head { align-items: baseline; display: flex; gap: 12px; margin-bottom: 12px; }
+
+.report-title {
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.report-note { color: var(--ink-faint); font-size: 11.5px; margin-left: auto; }
+
+.rep-field {
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  margin-top: 8px;
+  padding: 12px 14px;
+}
+
+.rep-label {
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.rep-text {
+  color: var(--ink-dim);
+  font-size: 14px;
+  line-height: 1.85;
+  margin-top: 5px;
+  white-space: pre-wrap;
+}
+
+.rep-quote {
+  background: var(--accent-3-soft);
+  border-left: 2px solid var(--accent-3);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 13.5px;
+  line-height: 1.9;
+  margin-top: 8px;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+}
+
+.rep-quote.dim { color: var(--ink-faint); }
+
+.rep-src { color: var(--ink-faint); font-family: var(--sans); font-size: 11px; }
+
+.rep-action {
+  background: var(--accent-4-soft);
+  border-radius: var(--r-sm);
+  color: var(--accent-4);
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-top: 8px;
+  padding: 8px 11px;
+}
+
+.rep-text.dim { color: var(--ink-faint); }
+
+.reviewpanel {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  margin: 16px 0 0;
+  padding: 18px 16px 20px;
+}
+
+.report.review { border-top: none; margin-top: 10px; padding-top: 0; }
+
+/* ══════════════════════════════════════════════════════
+   底栏
+   ══════════════════════════════════════════════════════ */
+
+.footbar {
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: var(--glass);
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex: none;
+  gap: 10px;
+  padding: 12px 22px;
+  padding-bottom: max(12px, var(--sa-bottom));
+  /* 横屏时刘海/挖孔在左右侧，底栏也要让开 */
+  padding-left: max(22px, var(--sa-left));
+  padding-right: max(22px, var(--sa-right));
+}
+
+/* ══════════════════════════════════════════════════════
+   熄屏全屏闹钟 / 紧急停止（跟随主题，不再写死颜色）
+   ══════════════════════════════════════════════════════ */
+
+.alarm-layer {
+  align-items: center;
+  background: var(--bg-1);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: center;
+  position: fixed;
+  z-index: 100;
+}
+
+.alarm-clock {
+  color: var(--ink);
+  font-size: clamp(60px, 20vw, 88px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.alarm-unit {
+  color: var(--accent-3);
+  font-size: clamp(22px, 7vw, 32px);
+  font-weight: 600;
+  letter-spacing: 4px;
+  margin-top: 40px;
+}
+
+.alarm-role {
+  background: var(--surface);
+  border-radius: var(--r-md);
+  margin-top: 32px;
+  padding: 14px 18px;
+}
+
+.alarm-role-line {
+  color: var(--ink-dim);
+  display: flex;
+  font-size: 14px;
+  gap: 16px;
+  line-height: 2;
+}
+
+.alarm-role-line .k { color: var(--ink-faint); width: 2.6em; }
+.alarm-role-line.dim { color: var(--ink-faint); font-size: 12.5px; }
+.alarm-role-line.is-sub { color: var(--ink-faint); font-size: 12.5px; }
+
+.alarm-hint { color: var(--ink-faint); font-size: 12.5px; margin-top: 48px; }
+
+.stop-layer {
+  align-items: center;
+  background: var(--bg-1);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: center;
+  position: fixed;
+  z-index: 200;
+}
+
+.stop-word { color: var(--danger); font-size: 30px; font-weight: 700; letter-spacing: 10px; }
+.stop-hint { color: var(--ink-faint); font-size: 12.5px; margin-top: 24px; }
+
+/* ══════════════════════════════════════════════════════
+   首次设置
+   ══════════════════════════════════════════════════════ */
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 170px);
+  padding-top: 36px;
+}
+
+.setup h2 {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 36px;
+}
+
+.setup-group { margin-bottom: 30px; }
+
+.setup-label {
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.opt {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-size: 14.5px;
+  margin: 0 8px 8px 0;
+  padding: 9px 18px;
+  transition: background .16s ease, color .16s ease, transform .12s ease;
+}
+
+.opt:hover { color: var(--ink); }
+.opt:active { transform: scale(0.97); }
+
+.opt.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* ══════════════════════════════════════════════════════
+   首页：四栏（状态 / 历史 / 仪轨 / 典籍）
+   ══════════════════════════════════════════════════════ */
+
+.home-banner {
+  align-items: center;
+  background: linear-gradient(120deg, var(--accent-3-soft), var(--accent-2-soft));
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 16px 0 4px;
+  padding: 18px 18px;
+  text-align: left;
+  transition: transform .12s ease, box-shadow .18s ease;
+  width: 100%;
+}
+
+.home-banner:hover { box-shadow: var(--shadow-2); }
+.home-banner:active { transform: scale(0.99); }
+
+.hb-title { font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+.hb-hint { color: var(--ink-dim); flex: 1 1 100%; font-size: 12.5px; line-height: 1.6; }
+.hb-arrow { color: var(--accent); font-size: 18px; margin-left: auto; }
+
+.home-status { margin-top: 12px; }
+
+/* 第一栏：还没入座时的日程概况 */
+.home-plan-line {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 14px 0 18px;
+}
+.home-plan-line .hpl-title {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.home-plan-line .hpl-sub { color: var(--ink-faint); font-size: 13px; }
+
+/* 开始与调整日程：主操作与次级操作分开，不挤在一行 */
+.home-start-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+/* 第二栏：参考资料（仪轨 + 典籍并置） */
+.home-reference { margin-top: 10px; }
+.home-reference .home-rituals,
+.home-reference .home-scriptures { margin-top: 0; }
+.home-reference .home-scriptures { margin-top: 18px; }
+/* 典籍改成两列：标题与卷次并排，不再一条一条地列 */
+.home-reference .home-scripture {
+  align-items: baseline;
+  border-bottom: none;
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+}
+.home-reference .home-scripture .hsr-chapter {
+  color: var(--ink);
+  flex: 0 0 auto;
+  font-size: 14px;
+}
+.home-reference .home-scripture .hsr-title {
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  margin-left: auto;
+  text-align: right;
+}
+.home-ref-links { display: flex; flex-wrap: wrap; gap: 18px; }
+
+/* 第三栏：心得摘录挂在对应那次记录下面 */
+.hrow-gist {
+  color: var(--ink-dim);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: -6px 0 12px;
+  padding-left: 2px;
+}
+
+.hs-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.hs-scent {
+  background: var(--accent-3-soft);
+  border-radius: 999px;
+  color: var(--accent-3);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 11px;
+}
+
+.hs-phase { color: var(--accent); font-size: 12.5px; font-weight: 600; }
+.hs-count { color: var(--ink-faint); font-size: 12px; margin-left: auto; }
+
+.hs-unit {
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 500;
+  margin-top: 12px;
+}
+
+.home-stats {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  margin-top: 14px;
+}
+
+.home-history, .home-rituals, .home-scriptures { margin-top: 10px; }
+
+.home-ritual, .home-scripture {
+  border-bottom: 1px solid var(--line-soft);
+  padding: 11px 0;
+}
+
+.home-ritual { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+.hr-name { color: var(--ink); font-size: 14px; font-weight: 500; }
+.hr-cat { color: var(--accent-2); font-size: 11.5px; font-weight: 600; }
+.hr-chapter { color: var(--ink-faint); font-size: 11px; margin-left: auto; }
+
+.home-scripture { display: flex; flex-direction: column; gap: 3px; }
+
+.hsr-title { color: var(--ink); font-size: 14px; font-weight: 500; }
+.hsr-chapter { color: var(--accent-3); font-size: 11.5px; font-weight: 600; }
+.hsr-gist { color: var(--ink-dim); font-size: 12.5px; line-height: 1.65; }
+
+/* ══════════════════════════════════════════════════════
+   禅修计划：日历式排程
+   ══════════════════════════════════════════════════════ */
+
+.plan-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.plan-presets .opt { flex: 1 1 auto; margin: 0; }
+
+/* ══════════════════════════════════════════════════════
+   主题选择：色样卡片
+   ──────────────────────────────────────────────────────
+   六套主题光看名字分不出（墨夜 / 枯木 / 夜修都是深底），
+   所以每张卡片带一条色样：底色 + 主色 + 香色。
+   一眼扫过去就知道哪套是暖的、哪套是冷的。
+   ══════════════════════════════════════════════════════ */
+
+.theme-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  margin: 10px 0 12px;
+}
+
+.theme-card {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 11px 11px;
+  text-align: left;
+  transition: border-color .16s ease, background .16s ease;
+  width: 100%;
+}
+
+.theme-card:hover { border-color: var(--line); }
+.theme-card.active { border-color: var(--accent); background: var(--accent-soft); }
+
+/* 色样条：三块并排，底 / 主 / 香 */
+.theme-card .tc-sw {
+  border-radius: 6px;
+  display: flex;
+  height: 26px;
+  overflow: hidden;
+}
+
+.theme-card .tc-sw i { display: block; flex: 1; }
+.theme-card .tc-sw i:first-child { flex: 2; }
+
+/* 「跟随系统」没有固定色样——用一半亮一半暗表示 */
+.theme-card .tc-auto {
+  background: linear-gradient(105deg, #EEF3F6 0 50%, #15130F 50% 100%);
+  flex: 1;
+}
+
+.theme-card .tc-name {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+
+.theme-card .tc-hint {
+  color: var(--ink-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.plan-request { align-items: center; display: flex; gap: 8px; margin-top: 8px; }
+.plan-request .lib-search { flex: 1 1 auto; margin: 0; }
+
+.plan-day {
+  border-left: 3px solid var(--accent-3);
+  margin-top: 20px;
+  padding-left: 14px;
+}
+
+.plan-day-head {
+  color: var(--accent-3);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  margin-bottom: 8px;
+}
+
+.plan-slot {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  margin-bottom: 10px;
+  padding: 12px 14px;
+}
+
+.plan-slot-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.ps-name { color: var(--ink); font-size: 14px; font-weight: 500; }
+.ps-time { color: var(--accent-2); font-size: 12px; font-weight: 600; }
+.ps-len { color: var(--ink-faint); font-size: 11.5px; margin-left: auto; }
+
+.plan-act {
+  align-items: baseline;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.pa-name { color: var(--ink-dim); font-size: 12.5px; flex: 1 1 auto; }
+.pa-dur { color: var(--ink-faint); font-size: 11px; }
+
+.plan-slot-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.picker {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  margin-top: 16px;
+  padding: 14px;
+}
+
+.picker-head {
+  align-items: baseline;
+  color: var(--ink);
+  display: flex;
+  font-size: 13.5px;
+  font-weight: 600;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.picker-group { margin-top: 14px; }
+
+.picker-cat {
+  color: var(--accent-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.picker-item {
+  align-items: baseline;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-dim);
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  gap: 10px;
+  padding: 9px 4px;
+  text-align: left;
+  width: 100%;
+}
+
+.picker-item:active { background: var(--accent-soft); color: var(--accent); }
+
+.pi-name { flex: none; }
+.pi-chapter { color: var(--ink-faint); flex: 1 1 auto; font-size: 11px; }
+.pi-dur { color: var(--ink-faint); flex: none; font-size: 11px; }
+
+/* ══════════════════════════════════════════════════════
+   弹窗（模态浮层）
+   ══════════════════════════════════════════════════════ */
+
+.modal-mask {
+  align-items: center;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background: rgba(10, 20, 30, 0.45);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 150;
+}
+
+.modal {
+  background: var(--bg-3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  max-height: 82vh;
+  max-width: 460px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.modal-head {
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 15px 16px 13px;
+}
+
+.modal-title { color: var(--ink); font-size: 15px; font-weight: 700; }
+
+.modal-foot {
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink-faint);
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 10px 16px;
+}
+
+.picker-tabs {
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 10px 12px;
+}
+
+.picker-tab {
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+.picker-tab.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pt-n { color: var(--ink-faint); font-size: 10px; margin-left: 5px; }
+.picker-tab.on .pt-n { color: var(--accent); }
+
+.picker-list { flex: 1 1 auto; overflow-y: auto; padding: 6px 8px; }
+
+/* ══════════════════════════════════════════════════════
+   参考资料 / 开示：经文 / 语录 / 境界
+   ══════════════════════════════════════════════════════ */
+
+.teach { border-bottom: 1px solid var(--line-soft); }
+
+.teach-head {
+  align-items: baseline;
+  background: none;
+  border: none;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  gap: 10px;
+  padding: 11px 0;
+  text-align: left;
+  width: 100%;
+}
+
+.tt-title { flex: 1 1 auto; }
+.tt-arrow { color: var(--accent); font-size: 14px; }
+
+.teach-body { padding: 0 0 14px; }
+
+.tb-excerpt {
+  background: var(--accent-3-soft);
+  border-left: 2px solid var(--accent-3);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 13.5px;
+  line-height: 1.9;
+  padding: 10px 12px;
+}
+
+.tb-source { color: var(--ink-faint); font-size: 11px; margin-top: 8px; padding-left: 2px; }
+
+.ref-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
+
+.ref-tab {
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-size: 12.5px;
+  padding: 7px 14px;
+}
+
+.ref-tab.on {
+  background: var(--accent-2-soft);
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.rt-n { color: var(--ink-faint); font-size: 10.5px; margin-left: 5px; }
+.ref-tab.on .rt-n { color: var(--accent-2); }
+
+.ref-group {
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 10px 0 4px;
+}
+
+.ref-item { border-bottom: 1px solid var(--line-soft); }
+.ref-item:last-of-type { border-bottom: none; }
+
+.ref-head {
+  align-items: baseline;
+  background: none;
+  border: none;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  gap: 10px;
+  padding: 11px 0;
+  text-align: left;
+  width: 100%;
+}
+
+.ri-title { flex: 1 1 auto; }
+.ri-arrow { color: var(--accent); font-size: 13px; }
+
+.ref-body { padding: 0 0 12px; }
+
+.rb-excerpt {
+  background: var(--accent-3-soft);
+  border-left: 2px solid var(--accent-3);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 13.5px;
+  line-height: 1.9;
+  padding: 10px 12px;
+}
+
+.rb-source { color: var(--ink-faint); font-size: 11px; margin-top: 8px; }
+
+/* ══════════════════════════════════════════════════════
+   仪轨详情：动作细节 + 标准图
+   ══════════════════════════════════════════════════════ */
+
+.lib-row-wrap { border-bottom: 1px solid var(--line-soft); }
+.lib-row-wrap:last-of-type { border-bottom: none; }
+
+.lib-row-wrap .lib-row {
+  background: none;
+  border: none;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.lib-row-wrap .lib-row .body { flex: 1 1 auto; }
+.lib-arrow { color: var(--accent); flex: none; font-size: 14px; width: 1em; }
+
+.lib-detail {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  margin: 0 0 12px;
+  padding: 14px;
+}
+
+.fig-box {
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  gap: 14px;
+  padding-bottom: 12px;
+}
+
+.fig { color: var(--accent-3); flex: none; height: 132px; width: 99px; }
+
+.fig-points {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+}
+
+.fp { color: var(--ink-dim); font-size: 12px; line-height: 1.55; }
+.fp::before { color: var(--accent-4); content: "· "; }
+
+.fig-caption { color: var(--ink-dim); flex: 1 1 auto; font-size: 11.5px; line-height: 1.6; }
+.fig-src { color: var(--ink-faint); flex: none; font-size: 10px; white-space: nowrap; }
+
+.lib-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 0 4px; }
+.lm { color: var(--ink-faint); font-size: 11px; }
+.lm i { color: var(--ink-dim); font-style: normal; margin-right: 6px; }
+
+.lib-roles { border-bottom: 1px solid var(--line-soft); padding: 8px 0 10px; }
+
+.role-line { align-items: baseline; display: flex; gap: 10px; }
+.role-line .k { color: var(--accent-2); flex: none; font-size: 11.5px; width: 3em; }
+.role-line .v { color: var(--ink-dim); font-size: 12.5px; }
+
+.lib-steps { padding: 10px 0 4px; }
+.step { align-items: baseline; display: flex; gap: 9px; padding: 5px 0; }
+.step-dot { background: var(--accent-3); border-radius: 50%; flex: none; height: 5px; margin-top: 8px; width: 5px; }
+.step-text { color: var(--ink); font-size: 13px; line-height: 1.75; }
+
+/* ══════════════════════════════════════════════════════
+   为何如此：仪轨动作的动因与效果
+   ══════════════════════════════════════════════════════ */
+
+/* 单元级：为什么要有这个动作 */
+.why-box {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent-3);
+  border-radius: 12px;
+  margin: 14px 0;
+  padding: 13px 15px;
+}
+
+.why-head {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.why-title {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+/* 依据标记：原文自陈 / 禅门通说 / 今用解读——三者的分量不一样，必须标出来 */
+.why-basis {
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink-faint);
+  font-size: 10.5px;
+  letter-spacing: .5px;
+  margin-left: auto;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.basis-text { border-color: var(--accent-3); color: var(--accent-3); }
+.basis-tradition { border-color: var(--accent-2); color: var(--accent-2); }
+.basis-app { border-color: var(--line); color: var(--ink-faint); }
+
+.why-row {
+  align-items: baseline;
+  display: flex;
+  gap: 10px;
+  padding: 3px 0;
+}
+
+.why-k {
+  color: var(--ink-faint);
+  flex: none;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  width: 3.6em;
+}
+
+.why-v { color: var(--ink-dim); font-size: 13px; line-height: 1.8; }
+
+/* 原文引句：斜体加左侧竖线，与解释文字区分开 */
+.why-quote {
+  border-left: 2px solid var(--accent-3);
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.75;
+  margin-top: 9px;
+  padding-left: 10px;
+}
+
+/* 步骤级：缩进到动作细节下面，比单元级更轻 */
+.step-why {
+  border-left: 2px solid var(--line-soft);
+  margin: 2px 0 12px 14px;
+  padding: 3px 0 3px 11px;
+}
+
+/* 每行一个容器：「为何 / 要达到」的标签固定在左边，内容自己换行 */
+.step-why .sw-row {
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.step-why .sw-k {
+  color: var(--ink-faint);
+  flex: none;
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  margin-top: 3px;
+  white-space: nowrap;
+  width: 3.6em;
+}
+
+.step-why .sw-v {
+  color: var(--ink-dim);
+  flex: 1;
+  font-size: 12.5px;
+  line-height: 1.8;
+  min-width: 0;
+}
+
+/* 依据标记跟在后面，靠左 */
+.step-why .sw-meta { padding-top: 4px; }
+.step-why .why-basis { margin-left: 0; }
+.step-why .why-quote { border-left-color: var(--line); margin-top: 5px; }
+
+/* ══════════════════════════════════════════════════════
+   一日作息（禅七模板）
+   ══════════════════════════════════════════════════════ */
+
+.plan-daily {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  margin-top: 10px;
+  padding: 14px;
+}
+
+.pd-note { color: var(--ink-dim); font-size: 11.5px; line-height: 1.7; margin-bottom: 10px; }
+.pd-rows { max-height: 320px; overflow-y: auto; }
+
+.pd-row {
+  align-items: baseline;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  padding: 8px 0;
+}
+
+.pd-row:last-child { border-bottom: none; }
+
+.pdr-time { color: var(--ink-faint); flex: none; font-size: 11px; width: 9.5em; }
+.pdr-name { color: var(--ink); font-size: 13px; width: 6em; }
+.pd-row.is-scent .pdr-name { color: var(--accent-3); font-weight: 600; }
+.pd-row.is-task .pdr-name { color: var(--ink-dim); }
+.pdr-dur { color: var(--ink-faint); font-size: 11px; width: 5.5em; }
+.pdr-note { color: var(--ink-faint); flex: 1 1 100%; font-size: 10.5px; padding-left: 1px; }
+
+/* ══════════════════════════════════════════════════════
+   窄屏（契约要求：触控目标 ≥44px）
+   ══════════════════════════════════════════════════════ */
+
+@media (max-width: 560px) {
+  /* 窄屏的 padding 也要保留安全区，不能把顶栏压回刘海底下 */
+  .topbar {
+    gap: 8px;
+    padding-top: calc(12px + var(--sa-top));
+    padding-left: max(14px, var(--sa-left));
+    padding-right: max(14px, var(--sa-right));
+    padding-bottom: 6px;
+  }
+  /* 窄屏把品牌名让给标签栏（横向可滚，不挤破） */
+  .brand { display: none; }
+  .tab { font-size: 13.5px; padding: 10px 11px; }
+  .tab { min-height: 44px; padding: 10px 14px; }
+  .view {
+    padding: 8px 16px 26px;
+    padding-left: max(16px, var(--sa-left));
+    padding-right: max(16px, var(--sa-right));
+  }
+  .footbar {
+    padding-left: max(16px, var(--sa-left));
+    padding-right: max(16px, var(--sa-right));
+  }
+
+  .sec-title { font-size: 20px; }
+  .sec-sub { margin-top: 26px; }
+
+  .primary { min-height: 48px; padding: 12px 28px; }
+  .ghost { min-height: 44px; padding: 11px 18px; }
+  .mini { min-height: 36px; padding: 8px 13px; }
+  .ropt { min-height: 44px; padding: 10px 15px; }
+  .opt { min-height: 44px; padding: 11px 18px; }
+  .daychip { min-height: 40px; padding: 9px 15px; }
+  .cat { min-height: 36px; padding: 8px 14px; }
+  .ref-tab, .picker-tab { min-height: 38px; padding: 9px 15px; }
+  .storage-row .ghost { min-height: 44px; }
+
+  .dial-ring { height: 188px; width: 188px; }
+  .dial-time { font-size: 36px; }
+
+  .stat .n { font-size: 25px; }
+  .archive-grid { gap: 8px; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
+  .home-stats { gap: 8px; grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); }
+
+  .now-cue { font-size: clamp(28px, 8.5vw, 38px); }
+  .hg { font-size: 14px; }
+}
+
+/* ══════════════════════════════════════════════════════
+   动效可关闭（motion.md: Make motion optional）
+   ══════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .dial-ring::after { opacity: .24; transform: none; }
+}
+
+/* ══════════════════════════════════════════════════════
+   首页四栏：每栏一个色标（内容层用色，功能层不用）
+   ══════════════════════════════════════════════════════ */
+
+.home-status::before,
+.home-history::before,
+.home-rituals::before,
+.home-scriptures::before {
+  border-radius: 2px;
+  content: "";
+  display: block;
+  height: 3px;
+  margin-bottom: 12px;
+  width: 30px;
+}
+
+.home-status::before { background: var(--accent); }
+.home-history::before { background: var(--accent-2); }
+.home-rituals::before { background: var(--accent-3); }
+.home-scriptures::before { background: var(--accent-4); }
+
+/* 首页的「查看全部」是跳转，不占主操作位 */
+.ghost.plain {
+  background: none;
+  border: none;
+  color: var(--accent-2);
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+.ghost.plain:hover { background: none; color: var(--accent); }
+.ghost.plain:active { transform: none; }
+
+/* 香轮放在首页时略小一号 */
+.home-dial {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0 4px;
+}
+
+.home-dial .dial-ring { height: 176px; width: 176px; }
+.home-dial .dial-time { font-size: 34px; }
+
+.dial-pct {
+  color: var(--ink-faint);
+  font-size: 18px;
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+/* ══════════════════════════════════════════════════════
+   颜色语义：一个颜色一个意思
+   朱丹=行动/偏差　藤黄=留意　石绿=安/达成　靛青=信息
+   ══════════════════════════════════════════════════════ */
+
+.g-ok { color: var(--accent-4) !important; }
+.g-warn { color: var(--accent-3) !important; }
+.g-bad { color: var(--accent) !important; }
+.g-none { color: var(--ink-faint) !important; }
+
+/* 节标题：不是灰的，是墨的——层级靠字重不靠虚化 */
+.sec-sub { color: var(--ink-dim); }
+
+/* 首页 banner：去掉渐变，改成纸卡 + 一条朱丹（不做"AI 味"的渐变 hero） */
+.home-banner {
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  box-shadow: var(--shadow-1);
+}
+
+.home-banner .hb-title { color: var(--ink); }
+.home-banner .hb-arrow { color: var(--accent); }
+
+/* 四栏色标加长，成为可辨识的锚点 */
+.home-status::before,
+.home-history::before,
+.home-rituals::before,
+.home-scriptures::before { width: 44px; }
+
+/* 香轮：轨道看得见，呼吸改成外发光而不是多一圈描边 */
+.dial-ring { background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), var(--line) 0); }
+
+.dial-ring::after {
+  animation: breathe 4s ease-in-out infinite;
+  border: none;
+  box-shadow: 0 0 0 6px var(--accent-soft);
+  opacity: 1;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: .5; transform: scale(.98); }
+  50% { opacity: .9; transform: scale(1.02); }
+}
+
+/* 点评：主答人物是本次的锚点 */
+.report.review .report-title,
+.reviewpanel .report-title {
+  border-left: 3px solid var(--accent);
+  color: var(--accent);
+  padding-left: 10px;
+}
+
+/* 底栏按钮低调化：控制不该抢内容的戏 */
+.footbar .ghost {
+  background: none;
+  border-color: var(--line-soft);
+  color: var(--ink-faint);
+  font-size: 12.5px;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+
+.footbar .ghost.danger-text { border-bottom-color: var(--line-soft); }
+
+/* ══════════════════════════════════════════════════════
+   RSI 2：宽屏不拉长、焦点可见、饱和与锚点
+   ══════════════════════════════════════════════════════ */
+
+/* 宽屏：内容限宽居中，长行不可读（桌面/Electron 同样受益） */
+.app {
+  margin: 0 auto;
+  max-width: 860px;
+  width: 100%;
+}
+
+/* 键盘焦点：桌面必须看得见 */
+:where(button, a, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* 当前行：左侧一条朱丹，比整行底色更明确 */
+.row.current {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  margin: 0 -10px;
+  padding: 14px 10px 14px 12px;
+}
+
+/* 列表行的指针反馈（桌面） */
+.hrow:hover, .lib-row-wrap:hover .lib-row, .teach-head:hover, .ref-head:hover {
+  background: var(--card);
+}
+
+.hrow:hover, .lib-row-wrap:hover .lib-row, .teach-head:hover, .ref-head:hover {
+  border-radius: var(--r-sm);
+}
+
+/* 香轮的光晕在浅底上要看得见 */
+.dial-ring::after { box-shadow: 0 0 0 7px var(--accent-soft); }
+
+/* 卡片实体感略强 */
+.stat, .notepanel, .reviewpanel, .detail, .plan-slot, .picker, .plan-daily, .lib-detail {
+  box-shadow: var(--shadow-1);
+}
+
+/* 晨光专属：浅底上要再压一档，色块才不飘 */
+:root[data-theme='dawn'] {
+  --accent-soft: rgba(226, 72, 61, 0.14);
+  --accent-2-soft: rgba(42, 91, 215, 0.13);
+  --accent-3-soft: rgba(224, 149, 43, 0.16);
+  --accent-4-soft: rgba(14, 156, 140, 0.14);
+  --shadow-1: 0 1px 2px rgba(16, 32, 44, 0.06), 0 8px 22px rgba(16, 32, 44, 0.08);
+  --shadow-2: 0 12px 34px rgba(16, 32, 44, 0.13);
+}
+
+/* ══════════════════════════════════════════════════════
+   RSI 3：首页四栏变成四张卡（大气、层次分明）
+   ══════════════════════════════════════════════════════ */
+
+.home-status,
+.home-history,
+.home-rituals,
+.home-scriptures {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  margin-top: 12px;
+  padding: 16px 16px 6px;
+}
+
+.home-status::before,
+.home-history::before,
+.home-rituals::before,
+.home-scriptures::before { margin-bottom: 14px; }
+
+/* 栏内条目：卡片里不再画线，靠留白分组 */
+.home-ritual, .home-scripture { border-bottom: none; padding: 8px 0; }
+
+.home-ritual + .home-ritual,
+.home-scripture + .home-scripture {
+  border-top: 1px solid var(--line-soft);
+}
+
+.home-rituals, .home-scriptures { margin-top: 0; }
+
+/* 卡片里的「查看全部」按钮贴在卡片下沿 */
+.home-history + .ghost.plain,
+.home-rituals + .ghost.plain,
+.home-scriptures + .ghost.plain {
+  margin-top: 10px;
+}
+
+/* ══════════════════════════════════════════════════════
+   RSI 4：卡里不再套卡；香轮在零进度时安静下来
+   ══════════════════════════════════════════════════════ */
+
+/* 卡片内的统计：去卡片化，只留数字与标签 */
+.home-status .stat {
+  background: none;
+  box-shadow: none;
+  padding: 10px 0 8px;
+}
+
+.home-status .stat + .stat { border-left: 1px solid var(--line-soft); padding-left: 12px; }
+
+.home-status .stat .n { font-size: 22px; }
+.home-status .stat .l { font-size: 11px; margin-top: 2px; }
+
+/* 香轮：轨道更安静，光晕收细 */
+.home-dial .dial-ring {
+  background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), var(--line-soft) 0);
+  height: 158px;
+  width: 158px;
+}
+
+.home-dial .dial-ring::after { box-shadow: 0 0 0 5px var(--accent-soft); opacity: .55; }
+
+/* 单元名是这一刻的主角 */
+.home-status .hs-day {
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  margin-left: auto;
+}
+
+.home-status .hs-unit {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-top: 14px;
+  text-align: center;
+}
+
+/* ══════════════════════════════════════════════════════
+   香色系统：支香是本产品独有的时间单位，给它一套颜色
+   早=藤黄（晨光）　午=朱丹（日正）　晚=靛青（暮色）　养息=石绿（安）
+   ══════════════════════════════════════════════════════ */
+
+.scent-早 { background: var(--accent-3-soft); color: var(--accent-3); }
+.scent-午 { background: var(--accent-soft); color: var(--accent); }
+.scent-晚 { background: var(--accent-2-soft); color: var(--accent-2); }
+.scent-养 { background: var(--accent-4-soft); color: var(--accent-4); }
+
+/* 支香名里的时段字，用对应的香色 */
+.scent-tag { font-weight: 700; }
+
+/* ══════════════════════════════════════════════════════
+   RSI 6：光晕收敛、熄屏层用主题、香色在浅底不发飘
+   ══════════════════════════════════════════════════════ */
+
+/* 浅底上光晕过曝：改用内阴影式的柔边，不再外扩成白圈 */
+:root[data-theme='dawn'] .dial-ring::after { box-shadow: 0 0 0 5px rgba(226, 72, 61, 0.10); }
+:root[data-theme='dawn'] .home-dial .dial-ring::after { box-shadow: 0 0 0 4px rgba(226, 72, 61, 0.09); }
+
+/* 香色徽标：加深底色，浅底上不飘 */
+:root[data-theme='dawn'] .scent-早 { background: rgba(176, 112, 15, 0.13); color: #8A5609; }
+:root[data-theme='dawn'] .scent-午 { background: rgba(226, 72, 61, 0.13); color: #B62E25; }
+:root[data-theme='dawn'] .scent-晚 { background: rgba(42, 91, 215, 0.12); color: #1E46AC; }
+:root[data-theme='dawn'] .scent-养 { background: rgba(10, 125, 113, 0.12); color: #076B60; }
+
+/* 熄屏闹钟：跟着主题走，不写死 */
+.alarm-layer, .stop-layer { background: var(--bg-1); }
+.alarm-clock { color: var(--ink); }
+.alarm-unit { color: var(--accent-3); }
+
+/* 进度条用香色，不再用双色渐变 */
+.progress-fill { background: var(--accent-3); }
+
+/* 日程里「当前」那行：左侧朱丹锚点已经够，再加一点纸感 */
+.row.current .nm { letter-spacing: 1px; }
+
+/* 焦点环在深色下换成亮一档的靛青 */
+:root[data-theme='night'] :where(button, a, input, textarea, [tabindex]):focus-visible,
+:root[data-theme='ink'] :where(button, a, input, textarea, [tabindex]):focus-visible {
+  outline-color: var(--accent-2);
+}
+
+/* ══════════════════════════════════════════════════════
+   墨夜专属：加深底上的层次
+   ──────────────────────────────────────────────────────
+   暖墨黑的底与面本来就接近（1.06:1），若不特意拉开，
+   卡片会糊成一片——层次靠面差与边线，不靠亮度差。
+   ══════════════════════════════════════════════════════ */
+
+:root[data-theme='ink'] {
+  /* 面要更实一点，才看得出「一张纸」——面差是深底上唯一的分层手段 */
+  --surface: #24211B;
+  --surface-2: #2D2922;
+  --bg-2: #24211B;
+  --bg-3: #2D2922;
+  --card: rgba(237, 231, 220, 0.05);
+  /* 墨色里的线偏暖，不要冷蓝的灰 */
+  --line: rgba(221, 212, 195, 0.16);
+  --line-soft: rgba(221, 212, 195, 0.085);
+}
+
+/* 深底上香色徽标要更实：16% 的透明度在墨黑上几乎看不见 */
+/* 深底上的香色徽标：底色用同色低透明，文字用提亮一档的同色。
+   四个色现在饱和度统一在同一档，谁也不抢戏。 */
+:root[data-theme='ink'] .scent-早 { background: rgba(191, 149, 64, 0.20); color: #DDB05C; }
+:root[data-theme='ink'] .scent-午 { background: rgba(217, 106, 92, 0.18); color: #E58B7C; }
+:root[data-theme='ink'] .scent-晚 { background: rgba(114, 141, 202, 0.18); color: #93A9DC; }
+:root[data-theme='ink'] .scent-养 { background: rgba(71, 154, 140, 0.18); color: #6BB5A6; }
+
+:root[data-theme='night'] .scent-早 { background: rgba(245, 188, 92, 0.20); color: #F7CD7C; }
+:root[data-theme='night'] .scent-午 { background: rgba(255, 126, 107, 0.20); color: #FF9D8D; }
+:root[data-theme='night'] .scent-晚 { background: rgba(122, 162, 255, 0.20); color: #9CBBFF; }
+:root[data-theme='night'] .scent-养 { background: rgba(62, 213, 194, 0.20); color: #6EE0D0; }
+
+/* 深底上卡片边界要靠边线，不能只靠阴影（墨黑上阴影几乎看不见） */
+:root[data-theme='ink'] .stat,
+:root[data-theme='ink'] .notepanel,
+:root[data-theme='ink'] .reviewpanel,
+:root[data-theme='ink'] .detail,
+:root[data-theme='ink'] .plan-slot,
+:root[data-theme='ink'] .picker,
+:root[data-theme='ink'] .plan-daily,
+:root[data-theme='ink'] .lib-detail {
+  border: 1px solid var(--line-soft);
+}
+
+:root[data-theme='night'] .stat,
+:root[data-theme='night'] .notepanel,
+:root[data-theme='night'] .reviewpanel,
+:root[data-theme='night'] .detail,
+:root[data-theme='night'] .plan-slot,
+:root[data-theme='night'] .picker,
+:root[data-theme='night'] .plan-daily,
+:root[data-theme='night'] .lib-detail {
+  border: 1px solid var(--line-soft);
+}
+
+/* 深底上的香名要大一档：小字在墨黑上糊，浅底上不糊 */
+:root[data-theme='ink'] .scent-tag,
+:root[data-theme='night'] .scent-tag {
+  font-size: 13.5px;
+  letter-spacing: 0.5px;
+}
+
+:root[data-theme='ink'] .hs-scent,
+:root[data-theme='night'] .hs-scent {
+  font-size: 14px;
+  padding: 4px 13px;
+}
+
+/* 墨夜：引文卡不要「一整块土黄」。
+   底改成几乎中性的暗面，只留藤黄的一条边线与顶上的暖意——
+   引文是「师父的话」，该沉静，不该抢戏。 */
+:root[data-theme='ink'] .rep-quote {
+  background: rgba(221, 212, 195, 0.045);
+  border-left: 3px solid var(--accent-3);
+}
+
+:root[data-theme='ink'] .rep-action {
+  background: rgba(71, 154, 140, 0.14);
+}
+
+:root[data-theme='night'] .rep-quote {
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid var(--accent-3);
+}
+
+:root[data-theme='night'] .rep-action {
+  background: rgba(62, 213, 194, 0.13);
+}

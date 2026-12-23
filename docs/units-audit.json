@@ -1,0 +1,1456 @@
+[
+  {
+    "id": "CLK.STRIKE_FOUR_BOARDS",
+    "name": "打四板",
+    "chapter": "三 起七前事项",
+    "action": "敲板四下，报起床信号",
+    "utterances": [],
+    "nameInBook": 3,
+    "nameChapters": [
+      "二　众职事仪规 › （十二）禅七夜巡要务",
+      "五　禅七廿四支香 › （一）早课香",
+      "禅堂平日坐长香时间表 › （三）消生死假"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.STRIKE_FIVE_BOARDS",
+    "name": "打五板",
+    "chapter": "三 起七前事项",
+    "action": "敲板五下，煞尾",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.STRIKE_THREE_BOARDS",
+    "name": "打三板",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲板三下",
+    "utterances": [],
+    "nameInBook": 2,
+    "nameChapters": [
+      "五　禅七廿四支香 › 3.小解七后第二天打三板事"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.STRIKE_ONE_BOARD",
+    "name": "打一下板",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲板一下，催",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.DRAW_YU",
+    "name": "打抽解",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲鱼板一下，抽解",
+    "utterances": [],
+    "nameInBook": 12,
+    "nameChapters": [
+      "二　众职事仪规 › （五）禅堂维那日行仪规",
+      "二　众职事仪规 › （八）禅七监香要务",
+      "三　起七前事项 › 2.早四支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.DRAW_YU_TWO",
+    "name": "打抽解二下",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲鱼板二下",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.GONG_INDICATE",
+    "name": "引磬",
+    "chapter": "五 禅七廿四支香",
+    "action": "磬一响，知止",
+    "utterances": [],
+    "nameInBook": 74,
+    "nameChapters": [
+      "二　众职事仪规 › （五）禅堂维那日行仪规",
+      "二　众职事仪规 › 2.敲上殿、过堂、上供等佛事引磬。",
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.GONG_THREE",
+    "name": "引磬三下",
+    "chapter": "五 禅七廿四支香",
+    "action": "磬三下，请起或开静",
+    "utterances": [],
+    "nameInBook": 4,
+    "nameChapters": [
+      "五　禅七廿四支香 › （四）早六支香",
+      "五　禅七廿四支香 › （五）午板香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.GONG_NINE",
+    "name": "引磬九下",
+    "chapter": "五 禅七廿四支香",
+    "action": "磬九下，集众",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.BELL_REPORT",
+    "name": "报钟",
+    "chapter": "五 禅七廿四支香",
+    "action": "钟声一遍，报时",
+    "utterances": [],
+    "nameInBook": 30,
+    "nameChapters": [
+      "二　众职事仪规 › （五）禅堂维那日行仪规",
+      "二　众职事仪规 › （六）禅七当值要务",
+      "二　众职事仪规 › 1.套敲挂板、扬板、报钟、引。"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.BELL_THREE",
+    "name": "三钟",
+    "chapter": "五 禅七廿四支香",
+    "action": "钟三下为一组，交三接",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "三　起七前事项 › 5.午四支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.TWO_BOARD_ONE_BELL",
+    "name": "二板一钟",
+    "chapter": "五 禅七廿四支香",
+    "action": "报二板一钟，放参",
+    "utterances": [],
+    "nameInBook": 10,
+    "nameChapters": [
+      "三　起七前事项 › 1.早板香",
+      "三　起七前事项 › 4.午板香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.CLOUD_THREE",
+    "name": "云板三下",
+    "chapter": "五 禅七廿四支香",
+    "action": "套打三下叫香",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 1
+  },
+  {
+    "id": "CLK.CLOUD_ONE",
+    "name": "板一下",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲一下叫香",
+    "utterances": [],
+    "nameInBook": 8,
+    "nameChapters": [
+      "三　起七前事项 › 2.早四支香",
+      "五　禅七廿四支香 › （一）早课香",
+      "五　禅七廿四支香 › （三）早四支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.BANG_DAO",
+    "name": "梆声",
+    "chapter": "五 禅七廿四支香",
+    "action": "梆二下，开晚殿或煞尾",
+    "utterances": [],
+    "nameInBook": 7,
+    "nameChapters": [
+      "五　禅七廿四支香 › （四）早六支香",
+      "五　禅七廿四支香 › （六）午四支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.BANG_NIGHT",
+    "name": "夜巡梆",
+    "chapter": "八 虚云老和尚法语",
+    "action": "梆声巡夜",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "CLK.WOODFISH_ONE",
+    "name": "木鱼一下",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲木鱼一下",
+    "utterances": [],
+    "nameInBook": 2,
+    "nameChapters": [
+      "四　起七仪规 › （六）起七",
+      "五　禅七廿四支香 › （一）早课香"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "CLK.WOODFISH_TWO",
+    "name": "木鱼二下",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲木鱼二下，起香",
+    "utterances": [],
+    "nameInBook": 12,
+    "nameChapters": [
+      "三　起七前事项 › 6.养息香",
+      "四　起七仪规 › （六）起七"
+    ],
+    "actionInBook": 5
+  },
+  {
+    "id": "BRD.UP_SB",
+    "name": "卓香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "横持香板立于白砖",
+    "utterances": [],
+    "nameInBook": 57,
+    "nameChapters": [
+      "二　众职事仪规 › （八）禅七监香要务",
+      "二　众职事仪规 › （十五）禅七立跪参仪规"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.PLAIN_SB",
+    "name": "平放香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "抚膝平放香板",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.YANG_BAN",
+    "name": "扬板",
+    "chapter": "五 禅七廿四支香",
+    "action": "举香板至眉",
+    "utterances": [],
+    "nameInBook": 15,
+    "nameChapters": [
+      "二　众职事仪规 › （六）禅七当值要务",
+      "二　众职事仪规 › 1.套敲挂板、扬板、报钟、引。",
+      "三　起七前事项 › 3.早六支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.CUEI_BAN",
+    "name": "催板",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲催板二下",
+    "utterances": [],
+    "nameInBook": 29,
+    "nameChapters": [
+      "二　众职事仪规 › （六）禅七当值要务",
+      "三　起七前事项 › 2.早四支香"
+    ],
+    "actionInBook": 3
+  },
+  {
+    "id": "BRD.STRIKE_GRID",
+    "name": "敲格子",
+    "chapter": "五 禅七廿四支香",
+    "action": "板椎击格一下",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "三　起七前事项 › 5.午四支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.GRID_THREE",
+    "name": "悦众敲三下",
+    "chapter": "五 禅七廿四支香",
+    "action": "门外敲格三下",
+    "utterances": [],
+    "nameInBook": 4,
+    "nameChapters": [
+      "五　禅七廿四支香 › （二）早板香",
+      "五　禅七廿四支香 › （三）早四支香",
+      "五　禅七廿四支香 › （四）早六支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.SB_TOUCH_GROUND",
+    "name": "香板点地",
+    "chapter": "五 禅七廿四支香",
+    "action": "香板头点地",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 47
+  },
+  {
+    "id": "BRD.SB_DOWN",
+    "name": "香板放下",
+    "chapter": "五 禅七廿四支香",
+    "action": "放香板于地",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "三　起七前事项 › （二）加香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.SB_UP_FROM_GROUND",
+    "name": "举香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "板离地",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.XUN_XIANG",
+    "name": "巡香",
+    "chapter": "五 禅七廿四支香",
+    "action": "举香板巡察众",
+    "utterances": [],
+    "nameInBook": 41,
+    "nameChapters": [
+      "一　禅堂规约",
+      "二　众职事仪规 › （八）禅七监香要务"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.BAN_ZHU",
+    "name": "板椎横持",
+    "chapter": "五 禅七廿四支香",
+    "action": "板椎横放膝上",
+    "utterances": [],
+    "nameInBook": 2,
+    "nameChapters": [
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "BRD.BAN_ZHU_HOLD",
+    "name": "持板椎候",
+    "chapter": "五 禅七廿四支香",
+    "action": "板椎在手候命",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.SB_CROSS",
+    "name": "交叉递香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "两手交接香板",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.SB_HANDOVER",
+    "name": "交香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "交于左手",
+    "utterances": [],
+    "nameInBook": 9,
+    "nameChapters": [
+      "三　起七前事项 › 1.早板香",
+      "三　起七前事项 › 2.早四支香",
+      "三　起七前事项 › 6.养息香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.SB_ROUND",
+    "name": "打个圆相",
+    "chapter": "五 禅七廿四支香",
+    "action": "香板绕一圆相",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "四　起七仪规 › （六）起七"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "BRD.SB_TO_ALTAR",
+    "name": "指香桌",
+    "chapter": "五 禅七廿四支香",
+    "action": "指向香桌",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 1
+  },
+  {
+    "id": "BRD.SB_TOUCH_ALTAR",
+    "name": "抚佛龛",
+    "chapter": "五 禅七廿四支香",
+    "action": "抚佛凳，二指竖起",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.SB_ON_SEAT",
+    "name": "香板置座",
+    "chapter": "五 禅七廿四支香",
+    "action": "放座位后",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 3
+  },
+  {
+    "id": "BRD.JING_CE",
+    "name": "警策",
+    "chapter": "五 禅七廿四支香",
+    "action": "下香板警策",
+    "utterances": [
+      {
+        "text": "坐。",
+        "verbatim": false,
+        "matches": [],
+        "note": ""
+      }
+    ],
+    "nameInBook": 22,
+    "nameChapters": [
+      "一　禅堂规约"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.JING_CE_FOLLOW",
+    "name": "挨后警策",
+    "chapter": "五 禅七廿四支香",
+    "action": "警策后回位",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "BRD.FAN_CIRCLE",
+    "name": "绕佛扇形",
+    "chapter": "五 禅七廿四支香",
+    "action": "用香板将佛前人两边拨开，对面站立",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 1
+  },
+  {
+    "id": "BRD.TWO_HANDS",
+    "name": "两手分持",
+    "chapter": "五 禅七廿四支香",
+    "action": "双手平持香板",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.CALL_START",
+    "name": "维那喊起",
+    "chapter": "五 禅七廿四支香",
+    "action": "喊起",
+    "utterances": [
+      {
+        "text": "某某支香，打起精神来。",
+        "verbatim": true,
+        "matches": [
+          "早四支香，打起精神来。",
+          "早六支香，打起精神来。",
+          "午四支香，打起精神来。"
+        ],
+        "note": ""
+      }
+    ],
+    "nameInBook": 2,
+    "nameChapters": [
+      "五　禅七廿四支香 › （一）早课香",
+      "六　解七仪规 › （一）考功"
+    ],
+    "actionInBook": 32
+  },
+  {
+    "id": "RSE.ANSWER_START",
+    "name": "众答起",
+    "chapter": "五 禅七廿四支香",
+    "action": "答：起",
+    "utterances": [
+      {
+        "text": "起——",
+        "verbatim": true,
+        "matches": [
+          "起",
+          "起",
+          "起"
+        ],
+        "note": ""
+      }
+    ],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 5
+  },
+  {
+    "id": "RSE.CALL_WALK",
+    "name": "喊行起来",
+    "chapter": "五 禅七廿四支香",
+    "action": "喊：行起来",
+    "utterances": [
+      {
+        "text": "行起来。",
+        "verbatim": true,
+        "matches": [
+          "行起来。",
+          "行起来。",
+          "行起来。"
+        ],
+        "note": ""
+      }
+    ],
+    "nameInBook": 24,
+    "nameChapters": [
+      "四　起七仪规 › （六）起七",
+      "五　禅七廿四支香 › （一）早课香"
+    ],
+    "actionInBook": 24
+  },
+  {
+    "id": "RSE.ANSWER_WALK",
+    "name": "众起行香",
+    "chapter": "五 禅七廿四支香",
+    "action": "起身行香",
+    "utterances": [],
+    "nameInBook": 13,
+    "nameChapters": [
+      "四　起七仪规 › （六）起七",
+      "五　禅七廿四支香 › （一）早课香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.STOP_SILENCE",
+    "name": "止静",
+    "chapter": "五 禅七廿四支香",
+    "action": "敲木鱼止静",
+    "utterances": [],
+    "nameInBook": 71,
+    "nameChapters": [
+      "一　禅堂规约",
+      "二　众职事仪规 › 5.止静、开静。",
+      "二　众职事仪规 › （八）禅七监香要务"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.RELEASE_LEGS",
+    "name": "放腿下位",
+    "chapter": "五 禅七廿四支香",
+    "action": "放腿，下位",
+    "utterances": [],
+    "nameInBook": 4,
+    "nameChapters": [
+      "三　起七前事项 › 2.早四支香",
+      "四　起七仪规 › （六）起七",
+      "五　禅七廿四支香 › （一）早课香"
+    ],
+    "actionInBook": 4
+  },
+  {
+    "id": "RSE.SIT_PAD",
+    "name": "收蒲团坐",
+    "chapter": "五 禅七廿四支香",
+    "action": "收蒲团，盘腿坐",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.PAD_UP",
+    "name": "蒲团归位",
+    "chapter": "五 禅七廿四支香",
+    "action": "蒲团归位",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "RSE.STAND_DING",
+    "name": "站丁字步",
+    "chapter": "五 禅七廿四支香",
+    "action": "脚站丁字步",
+    "utterances": [],
+    "nameInBook": 8,
+    "nameChapters": [
+      "二　众职事仪规 › 3.放杯子、收杯子",
+      "三　起七前事项 › 3.早六支香",
+      "三　起七前事项 › 4.午板香"
+    ],
+    "actionInBook": 5
+  },
+  {
+    "id": "RSE.FRONT_BACK_EIGHT",
+    "name": "前八后二",
+    "chapter": "五 禅七廿四支香",
+    "action": "前八后二站定",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "二　众职事仪规 › 2.住立"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "RSE.LEGS_CROSSED",
+    "name": "两脚交叉",
+    "chapter": "五 禅七廿四支香",
+    "action": "站立两脚交叉相随",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.BOW_HAND",
+    "name": "合掌",
+    "chapter": "五 禅七廿四支香",
+    "action": "两手垂直合掌",
+    "utterances": [],
+    "nameInBook": 13,
+    "nameChapters": [
+      "二　众职事仪规 › 1.行香",
+      "二　众职事仪规 › （八）禅七监香要务",
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.TWO_BOWS",
+    "name": "两拜",
+    "chapter": "五 禅七廿四支香",
+    "action": "礼佛两拜",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.THREE_BOWS",
+    "name": "三拜",
+    "chapter": "五 禅七廿四支香",
+    "action": "礼佛三拜",
+    "utterances": [],
+    "nameInBook": 23,
+    "nameChapters": [
+      "二　众职事仪规 › （五）禅堂维那日行仪规",
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 18
+  },
+  {
+    "id": "RSE.PROSTRATE",
+    "name": "顶礼",
+    "chapter": "五 禅七廿四支香",
+    "action": "顶礼和尚",
+    "utterances": [],
+    "nameInBook": 9,
+    "nameChapters": [
+      "四　起七仪规 › （六）起七",
+      "五　禅七廿四支香 › 1.第四天午四支香问话",
+      "六　解七仪规 › （二）解七"
+    ],
+    "actionInBook": 2
+  },
+  {
+    "id": "RSE.ONE_BOW_ANSWER",
+    "name": "一拜问讯",
+    "chapter": "五 禅七廿四支香",
+    "action": "一拜后问讯",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.ASK_INFORMATION",
+    "name": "问讯",
+    "chapter": "五 禅七廿四支香",
+    "action": "问讯",
+    "utterances": [],
+    "nameInBook": 77,
+    "nameChapters": [
+      "二　众职事仪规 › 1.行香",
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 77
+  },
+  {
+    "id": "RSE.ANSWER_INFORMATION",
+    "name": "还礼",
+    "chapter": "五 禅七廿四支香",
+    "action": "点头还礼",
+    "utterances": [],
+    "nameInBook": 3,
+    "nameChapters": [
+      "三　起七前事项 › （二）加香",
+      "四　起七仪规 › （六）起七"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "RSE.SIT_STRAIGHT",
+    "name": "端身正坐",
+    "chapter": "五 禅七廿四支香",
+    "action": "端身正坐",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.HAND_MUDRA",
+    "name": "弥陀印",
+    "chapter": "五 禅七廿四支香",
+    "action": "手捧弥陀印",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "二　众职事仪规 › 1.行香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.LEGS_TWO_AND_HALF",
+    "name": "两把半",
+    "chapter": "五 禅七廿四支香",
+    "action": "敷腿两衣角，名两把半",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.LOWER_HEAD",
+    "name": "低头",
+    "chapter": "五 禅七廿四支香",
+    "action": "低头，不得昂脑",
+    "utterances": [],
+    "nameInBook": 3,
+    "nameChapters": [
+      "二　众职事仪规 › 1.行香",
+      "四　起七仪规 › （六）起七"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.RISE_FROM_SEAT",
+    "name": "从座起",
+    "chapter": "五 禅七廿四支香",
+    "action": "起前身",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.SIT_UP_STRAIGHT",
+    "name": "竖脊",
+    "chapter": "五 禅七廿四支香",
+    "action": "脊背直立",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.COVER_EYES",
+    "name": "覆目",
+    "chapter": "五 禅七廿四支香",
+    "action": "覆目垂看",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RSE.WAIT_SIGNAL",
+    "name": "候命",
+    "chapter": "五 禅七廿四支香",
+    "action": "候当值信号",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.ENTER_HALL",
+    "name": "进堂",
+    "chapter": "五 禅七廿四支香",
+    "action": "次第而行入堂",
+    "utterances": [],
+    "nameInBook": 64,
+    "nameChapters": [
+      "二　众职事仪规 › 1.行香",
+      "二　众职事仪规 › （五）禅堂维那日行仪规"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.LEAVE_HALL",
+    "name": "出堂",
+    "chapter": "五 禅七廿四支香",
+    "action": "次第而出",
+    "utterances": [],
+    "nameInBook": 61,
+    "nameChapters": [
+      "一　禅堂规约"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.RETURN_HALL",
+    "name": "回堂",
+    "chapter": "五 禅七廿四支香",
+    "action": "绕佛回堂",
+    "utterances": [],
+    "nameInBook": 41,
+    "nameChapters": [
+      "二　众职事仪规 › （十）禅七香灯要务",
+      "二　众职事仪规 › （十一）禅七司水要务",
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "RIT.SILK_CURTAIN",
+    "name": "放帘",
+    "chapter": "五 禅七廿四支香",
+    "action": "放帘",
+    "utterances": [],
+    "nameInBook": 34,
+    "nameChapters": [
+      "二　众职事仪规 › 1.关门、掩门、开门。",
+      "三　起七前事项 › 1.早板香",
+      "三　起七前事项 › 2.早四支香"
+    ],
+    "actionInBook": 34
+  },
+  {
+    "id": "RIT.OPEN_CURTAIN",
+    "name": "挂帘",
+    "chapter": "五 禅七廿四支香",
+    "action": "挂帘",
+    "utterances": [],
+    "nameInBook": 40,
+    "nameChapters": [
+      "二　众职事仪规 › 1.关门、掩门、开门。",
+      "三　起七前事项 › （一）长香",
+      "三　起七前事项 › 1.早板香"
+    ],
+    "actionInBook": 40
+  },
+  {
+    "id": "RIT.CLOSE_DOOR",
+    "name": "关门",
+    "chapter": "五 禅七廿四支香",
+    "action": "掩门",
+    "utterances": [],
+    "nameInBook": 28,
+    "nameChapters": [
+      "二　众职事仪规 › 1.关门、掩门、开门。",
+      "三　起七前事项 › （一）长香",
+      "三　起七前事项 › 1.早板香"
+    ],
+    "actionInBook": 5
+  },
+  {
+    "id": "RIT.OPENDOOR",
+    "name": "开门",
+    "chapter": "五 禅七廿四支香",
+    "action": "开门",
+    "utterances": [],
+    "nameInBook": 28,
+    "nameChapters": [
+      "二　众职事仪规 › 1.关门、掩门、开门。",
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 28
+  },
+  {
+    "id": "RIT.CARRY_PU",
+    "name": "提蒲团",
+    "chapter": "五 禅七廿四支香",
+    "action": "提蒲团随行",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.PICKUP_SB",
+    "name": "取香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "取香板在手",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.HANG_SB",
+    "name": "挂香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "香板挂于壁",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.MOVE_PAD",
+    "name": "移棕蒲团",
+    "chapter": "五 禅七廿四支香",
+    "action": "向上移蒲团",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.ROLL_MAT",
+    "name": "卷棕垫",
+    "chapter": "五 禅七廿四支香",
+    "action": "卷起棕垫",
+    "utterances": [],
+    "nameInBook": 2,
+    "nameChapters": [
+      "三　起七前事项 › （一）长香",
+      "三　起七前事项 › 5.午四支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.ROLL_CURTAIN",
+    "name": "卷帘子",
+    "chapter": "五 禅七廿四支香",
+    "action": "卷起帘子",
+    "utterances": [],
+    "nameInBook": 9,
+    "nameChapters": [
+      "二　众职事仪规 › （五）禅堂维那日行仪规",
+      "二　众职事仪规 › 1.关门、掩门、开门。"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.LAMP_OFF",
+    "name": "放灯",
+    "chapter": "五 禅七廿四支香",
+    "action": "放灯下",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.INCENSE_LIGHT",
+    "name": "点香",
+    "chapter": "五 禅七廿四支香",
+    "action": "点三支香",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 2
+  },
+  {
+    "id": "RIT.BURN_REMAINS",
+    "name": "香下炉",
+    "chapter": "五 禅七廿四支香",
+    "action": "香下炉",
+    "utterances": [],
+    "nameInBook": 3,
+    "nameChapters": [
+      "三　起七前事项 › （一）长香",
+      "三　起七前事项 › 3.早六支香",
+      "三　起七前事项 › 7.晚四支香"
+    ],
+    "actionInBook": 3
+  },
+  {
+    "id": "RIT.HANDOVER_TOKEN",
+    "name": "交牌",
+    "chapter": "五 禅七廿四支香",
+    "action": "移交当值牌",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 1
+  },
+  {
+    "id": "RIT.WALK_CIRCLE",
+    "name": "走圈子",
+    "chapter": "五 禅七廿四支香",
+    "action": "顺圈子行",
+    "utterances": [],
+    "nameInBook": 8,
+    "nameChapters": [
+      "二　众职事仪规 › （八）禅七监香要务",
+      "三　起七前事项 › 3.早六支香",
+      "三　起七前事项 › （二）加香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.WALK_CIRCLE_TWO",
+    "name": "走两圈",
+    "chapter": "五 禅七廿四支香",
+    "action": "走两个圈子",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.WALK_CIRCLE_FOUR",
+    "name": "走四圈",
+    "chapter": "五 禅七廿四支香",
+    "action": "走四个圈子",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 4
+  },
+  {
+    "id": "RIT.WALK_CIRCLE_SIX",
+    "name": "走六圈",
+    "chapter": "五 禅七廿四支香",
+    "action": "走六个圈子",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 3
+  },
+  {
+    "id": "RIT.BACK_TO_BASE",
+    "name": "归本位",
+    "chapter": "五 禅七廿四支香",
+    "action": "归本位站定",
+    "utterances": [],
+    "nameInBook": 6,
+    "nameChapters": [
+      "二　众职事仪规 › （十）禅七香灯要务",
+      "三　起七前事项 › （一）长香"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "RIT.LEAVE_PLACE",
+    "name": "下位巡香",
+    "chapter": "五 禅七廿四支香",
+    "action": "离位而行",
+    "utterances": [],
+    "nameInBook": 5,
+    "nameChapters": [
+      "四　起七仪规 › （六）起七",
+      "五　禅七廿四支香 › （五）午板香",
+      "五　禅七廿四支香 › （六）午四支香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "RIT.EXAMINE_HAIR",
+    "name": "整衣",
+    "chapter": "五 禅七廿四支香",
+    "action": "拂整衣物",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.ALL_BOW",
+    "name": "普礼一拜",
+    "chapter": "五 禅七廿四支香",
+    "action": "众人同拜",
+    "utterances": [],
+    "nameInBook": 2,
+    "nameChapters": [
+      "三　起七前事项 › 3.早六支香",
+      "三　起七前事项 › （二）加香"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.NO_BOW",
+    "name": "不拜",
+    "chapter": "五 禅七廿四支香",
+    "action": "当值不拜",
+    "utterances": [],
+    "nameInBook": 3,
+    "nameChapters": [
+      "三　起七前事项 › 3.早六支香",
+      "三　起七前事项 › 5.午四支香",
+      "八　虚云老和尚法语 › 次七第一日开示"
+    ],
+    "actionInBook": 2
+  },
+  {
+    "id": "COL.INVITE_UP",
+    "name": "请起",
+    "chapter": "五 禅七廿四支香",
+    "action": "请众起身",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.FORM_ORDER",
+    "name": "排班",
+    "chapter": "五 禅七廿四支香",
+    "action": "依序站位",
+    "utterances": [],
+    "nameInBook": 2,
+    "nameChapters": [
+      "四　起七仪规 › （六）起七",
+      "六　解七仪规 › （二）解七"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.TWO_SIDES",
+    "name": "分两边",
+    "chapter": "五 禅七廿四支香",
+    "action": "分两边站",
+    "utterances": [],
+    "nameInBook": 2,
+    "nameChapters": [
+      "五　禅七廿四支香 › （八）养息香",
+      "六　解七仪规 › （二）解七"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.SIT_TWO_SIDES",
+    "name": "两边坐",
+    "chapter": "五 禅七廿四支香",
+    "action": "两边挂腿子坐",
+    "utterances": [],
+    "nameInBook": 5,
+    "nameChapters": [
+      "三　起七前事项 › 1.早板香",
+      "三　起七前事项 › 2.早四支香",
+      "三　起七前事项 › 6.养息香"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "COL.ASK_LEAD",
+    "name": "请班首",
+    "chapter": "五 禅七廿四支香",
+    "action": "请首座和尚",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "二　众职事仪规 › （五）禅堂维那日行仪规"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "COL.PASS_TOKEN",
+    "name": "递香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "传香板",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.RECEIVE_TOKEN",
+    "name": "接香板",
+    "chapter": "五 禅七廿四支香",
+    "action": "接香板",
+    "utterances": [],
+    "nameInBook": 1,
+    "nameChapters": [
+      "四　起七仪规 › （六）起七"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "COL.THREE_BOWS_UP",
+    "name": "上堂三拜",
+    "chapter": "五 禅七廿四支香",
+    "action": "顶礼三拜",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 1
+  },
+  {
+    "id": "COL.SIT_CLOSE",
+    "name": "亲近",
+    "chapter": "五 禅七廿四支香",
+    "action": "就近而坐",
+    "utterances": [],
+    "nameInBook": 5,
+    "nameChapters": [
+      "八　虚云老和尚法语 › 次七第七日开示"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.STAND_BY_ROLE",
+    "name": "依位",
+    "chapter": "五 禅七廿四支香",
+    "action": "各归本位",
+    "utterances": [],
+    "nameInBook": 3,
+    "nameChapters": [
+      "一　禅堂规约",
+      "六　解七仪规 › （二）解七"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "COL.WAIT_ORDER",
+    "name": "候众齐",
+    "chapter": "五 禅七廿四支香",
+    "action": "等大众齐",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.COUNT_HEAD",
+    "name": "点数",
+    "chapter": "五 禅七廿四支香",
+    "action": "点数人数",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.ASK_ANSWER",
+    "name": "请答",
+    "chapter": "五 禅七廿四支香",
+    "action": "应答",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "COL.LEAVE_TOGETHER",
+    "name": "一同出堂",
+    "chapter": "五 禅七廿四支香",
+    "action": "随维那出堂",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "LIF.WASH",
+    "name": "盥洗",
+    "chapter": "五 禅七廿四支香",
+    "action": "洗漱如厕",
+    "utterances": [],
+    "nameInBook": 2,
+    "nameChapters": [
+      "二　众职事仪规 › （五）禅堂维那日行仪规",
+      "二　众职事仪规 › （十一）禅七司水要务"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "LIF.MEAL",
+    "name": "斋食",
+    "chapter": "五 禅七廿四支香",
+    "action": "过堂吃饭",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "LIF.DRINK_TEA",
+    "name": "吃茶",
+    "chapter": "五 禅七廿四支香",
+    "action": "随缘吃茶",
+    "utterances": [],
+    "nameInBook": 32,
+    "nameChapters": [
+      "二　众职事仪规 › 2.敲上殿、过堂、上供等佛事引磬。",
+      "二　众职事仪规 › （十三）内护七要务及吃茶方法",
+      "二　众职事仪规 › 2.斟茶、吃茶"
+    ],
+    "actionInBook": 0
+  },
+  {
+    "id": "LIF.CUP_WATER",
+    "name": "斟茶",
+    "chapter": "五 禅七廿四支香",
+    "action": "分东西两边斟茶",
+    "utterances": [],
+    "nameInBook": 10,
+    "nameChapters": [
+      "二　众职事仪规 › 2.斟茶、吃茶"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "LIF.CUP_PICKUP",
+    "name": "散杯子",
+    "chapter": "五 禅七廿四支香",
+    "action": "护七散杯子",
+    "utterances": [],
+    "nameInBook": 17,
+    "nameChapters": [
+      "二　众职事仪规 › （五）禅堂维那日行仪规",
+      "二　众职事仪规 › 1.散杯子、接杯子"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "LIF.SNACK",
+    "name": "吃点",
+    "chapter": "五 禅七廿四支香",
+    "action": "吃点心",
+    "utterances": [],
+    "nameInBook": 3,
+    "nameChapters": [
+      "禅堂加香行香坐香时间表 › （三）消生死假",
+      "禅七行香坐香时间表 › （三）消生死假"
+    ],
+    "actionInBook": 3
+  },
+  {
+    "id": "LIF.COLD_WATER",
+    "name": "冲开水",
+    "chapter": "五 禅七廿四支香",
+    "action": "冲开水",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "LIF.SLEEP",
+    "name": "睡眠",
+    "chapter": "五 禅七廿四支香",
+    "action": "养息",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 35
+  },
+  {
+    "id": "LIF.WALK_OUT",
+    "name": "行脚",
+    "chapter": "五 禅七廿四支香",
+    "action": "出外行脚",
+    "utterances": [],
+    "nameInBook": 4,
+    "nameChapters": [
+      "八　虚云老和尚法语 › 初七第五日开示",
+      "八　虚云老和尚法语 › 次七第七日开示"
+    ],
+    "actionInBook": 1
+  },
+  {
+    "id": "LIF.SIT_ZAZEN",
+    "name": "坐禅",
+    "chapter": "五 禅七廿四支香",
+    "action": "静坐",
+    "utterances": [],
+    "nameInBook": 6,
+    "nameChapters": [
+      "二　众职事仪规 › （四）禅七班首日行仪规",
+      "二　众职事仪规 › （十）禅七香灯要务",
+      "八　虚云老和尚法语 › （1）坐禅须知"
+    ],
+    "actionInBook": 14
+  },
+  {
+    "id": "LIF.STAND_ZAZEN",
+    "name": "站禅",
+    "chapter": "五 禅七廿四支香",
+    "action": "站立参究",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "LIF.WASH_BOWL",
+    "name": "洗碗",
+    "chapter": "五 禅七廿四支香",
+    "action": "收拾碗筷",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 0
+  },
+  {
+    "id": "LIF.FOLD_ROBE",
+    "name": "叠被",
+    "chapter": "五 禅七廿四支香",
+    "action": "叠好被单",
+    "utterances": [],
+    "nameInBook": 0,
+    "nameChapters": [],
+    "actionInBook": 1
+  },
+  {
+    "id": "LIF.SLEEP_IN",
+    "name": "放参",
+    "chapter": "五 禅七廿四支香",
+    "action": "铺棕垫，挂腿坐",
+    "utterances": [],
+    "nameInBook": 7,
+    "nameChapters": [
+      "三　起七前事项 › （四）法器介绍"
+    ],
+    "actionInBook": 0
+  }
+]

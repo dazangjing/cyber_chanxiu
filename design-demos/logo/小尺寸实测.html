@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>禅修 logo · 小尺寸实测</title>
+<style>
+  body {
+    background: #F4F1EA;
+    color: #17150F;
+    font: 14px/1.7 -apple-system, "PingFang SC", system-ui, sans-serif;
+    padding: 40px 44px;
+  }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  p.lead { color: #6B6355; margin-bottom: 26px; }
+  table { border-collapse: collapse; }
+  th {
+    font-size: 12px; color: #8A7A45; font-weight: 600; text-align: left;
+    padding: 0 14px 10px 0; letter-spacing: .5px;
+  }
+  td { padding: 0 14px 18px 0; vertical-align: middle; }
+  td.nm { font-size: 13px; color: #6B6355; white-space: nowrap; }
+  .cell { display: flex; align-items: center; gap: 14px; }
+  .on-dark { background: #15130F; border-radius: 10px; padding: 6px; }
+  .on-light { background: #E8B54A; border-radius: 10px; padding: 6px; }
+  img { display: block; image-rendering: auto; }
+  .s1024 img { width: 96px; height: 96px; }
+  .s180 img { width: 44px; height: 44px; }
+  .s120 img { width: 30px; height: 30px; }
+  .s60 img { width: 20px; height: 20px; }
+  .s40 img { width: 13px; height: 13px; }
+  .note {
+    color: #6B6355; font-size: 13px; border-left: 2px solid #E8B54A;
+    padding-left: 12px; margin: 22px 0 0; max-width: 76ch;
+  }
+  .rings { display: flex; gap: 18px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h1>小尺寸实测</h1>
+  <p class="lead">同一图形按实际显示尺寸缩放。图标在 60pt、40pt 上是否还认得出、笔画是否断——这是能不能用的底线。</p>
+  <table>
+    <thead>
+      <tr>
+        <th>候选</th>
+        <th>96px</th>
+        <th>44px</th>
+        <th>30px</th>
+        <th>20px</th>
+        <th>13px</th>
+        <th>黑底 / 金底</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <p class="note">
+    看三点：① 收笔的锋在 20px 下会不会断成两截；② 起笔的顿在小尺寸会不会糊成一个疙瘩；
+    ③ 金底版在白底上是否还立得住（首页图标要压在浅色背景上）。
+  </p>
+<script>
+const CANDS = [
+  ['a1-enso-brush', 'A1 · 笔意'],
+  ['a2-enso-even', 'A2 · 匀笔'],
+  ['b1-closed-brush', 'B1 · 闭相带锋'],
+  ['b2-closed-even', 'B2 · 闭相匀笔'],
+  ['c1-dual-dot', 'C1 · 内点'],
+  ['c2-brush-dot', 'C2 · 笔意+点'],
+]
+const tb = document.getElementById('tb')
+tb.innerHTML = CANDS.map(([f, name]) => `
+  <tr>
+    <td class="nm">${name}</td>
+    <td class="s1024"><div class="on-dark"><img src="${f}-black.svg" width="96" height="96"></div></td>
+    <td class="s180"><div class="on-dark"><img src="${f}-black.svg" width="44" height="44"></div></td>
+    <td class="s120"><div class="on-dark"><img src="${f}-black.svg" width="30" height="30"></div></td>
+    <td class="s60"><div class="on-dark"><img src="${f}-black.svg" width="20" height="20"></div></td>
+    <td class="s40"><div class="on-dark"><img src="${f}-black.svg" width="13" height="13"></div></td>
+    <td><div class="rings">
+      <div class="on-light"><img src="${f}-gold.svg" width="44" height="44"></div>
+      <div class="on-light"><img src="${f}-gold.svg" width="20" height="20"></div>
+    </div></td>
+  </tr>`).join('')
+</script>
+</body>
+</html>

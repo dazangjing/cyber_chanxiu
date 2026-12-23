@@ -1,0 +1,112 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.chanxiu.app"
+4    android:versionCode="1"
+5    android:versionName="0.1.1" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="26"
+8-->INJECTED
+9        android:targetSdkVersion="36" />
+9-->INJECTED
+10
+11    <!--
+12         出网：仅用于用户自填的点评服务（ADR-008）。
+13         不填地址时应用本体零外部请求；填了也只有点「求点评」才发。
+14    -->
+15    <uses-permission android:name="android.permission.INTERNET" />
+15-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:6:5-67
+15-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:6:22-64
+16    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+16-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:7:5-71
+16-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:7:22-68
+17    <uses-permission android:name="android.permission.VIBRATE" />
+17-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:8:5-66
+17-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:8:22-63
+18    <!-- 精确闹钟：Android 12+ 需用户在系统设置里授予（未授予时退化为可延迟闹钟，不崩） -->
+19    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+19-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:10:5-79
+19-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:10:22-76
+20    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+20-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:11:5-74
+20-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:11:22-71
+21    <!-- 闹钟到来时唤起（Android 8+ 后台限制） -->
+22    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+22-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:13:5-81
+22-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:13:22-78
+23
+24    <uses-feature
+24-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:14:5-89
+25        android:name="android.hardware.microphone"
+25-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:14:19-61
+26        android:required="false" />
+26-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:14:62-86
+27
+28    <application
+28-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:16:5-47:19
+29        android:allowBackup="true"
+29-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:19:9-35
+30        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+30-->[androidx.core:core:1.1.0] /Users/jk/.gradle/caches/9.9.3/transforms/daace7521f95525dbda0cae7ec3d1cb0/transformed/core-1.1.0/AndroidManifest.xml:24:18-86
+31        android:debuggable="true"
+32        android:extractNativeLibs="false"
+32-->INJECTED
+33        android:hardwareAccelerated="true"
+33-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:20:9-43
+34        android:icon="@mipmap/ic_launcher"
+34-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:18:9-43
+35        android:label="@string/app_name"
+35-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:17:9-41
+36        android:networkSecurityConfig="@xml/network_security_config"
+36-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:22:9-69
+37        android:theme="@style/Theme.Chanxiu" >
+37-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:21:9-45
+38        <activity
+38-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:24:9-36:20
+39            android:name="com.chanxiu.app.MainActivity"
+39-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:25:13-41
+40            android:configChanges="orientation|screenSize|keyboardHidden"
+40-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:27:13-74
+41            android:excludeFromRecents="false"
+41-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:31:13-47
+42            android:exported="true"
+42-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:26:13-36
+43            android:showWhenLocked="true"
+43-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:29:13-42
+44            android:turnScreenOn="true"
+44-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:30:13-40
+45            android:windowSoftInputMode="adjustResize" >
+45-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:28:13-55
+46            <intent-filter>
+46-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:32:13-35:29
+47                <action android:name="android.intent.action.MAIN" />
+47-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:33:17-69
+47-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:33:25-66
+48
+49                <category android:name="android.intent.category.LAUNCHER" />
+49-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:34:17-77
+49-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:34:27-74
+50            </intent-filter>
+51        </activity>
+52
+53        <!-- 精确闹钟接收：系统闹钟到点时发通知 -->
+54        <receiver
+54-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:39:9-46:20
+55            android:name="com.chanxiu.app.AlarmReceiver"
+55-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:40:13-42
+56            android:exported="false" >
+56-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:41:13-37
+57            <intent-filter>
+57-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:42:13-45:29
+58                <action android:name="com.chanxiu.app.ALARM" />
+58-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:43:17-64
+58-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:43:25-61
+59                <action android:name="com.chanxiu.app.ALARM_PREFIX" />
+59-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:44:17-71
+59-->/Users/jk/workspace/codebase/chanxiu/apps/android/app/src/main/AndroidManifest.xml:44:25-68
+60            </intent-filter>
+61        </receiver>
+62    </application>
+63
+64</manifest>
