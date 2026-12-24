@@ -29,7 +29,7 @@
 | 开发者名称（商店所显） | Chanxiu |
 | 法定名称 | Shijinkui |
 | 主体类型 | Individual (non-enterprise) |
-| 法定地址 | Cuiyuan Subdistrict, Hangzhou, Zhejiang, China |
+| 法定地址 | Hangzhou, Zhejiang, China |
 | 联系电话 | +8618806718330 |
 | 电子邮箱 | yuezangjing@163.com |
 
