@@ -541,6 +541,24 @@ node scripts/check.mjs
 > 底层命令：`node scripts/release.mjs` / `bash scripts/desktop-release.sh` /
 > `./gradlew :app:assembleDebug`。`build.sh` 只是把它们串起来并统一报错与产物汇报。
 
+### 发布至 GitHub Releases
+
+```bash
+bash scripts/build.sh all          # 出各端发行包（入 release/）
+node scripts/publish-release.mjs    # 上传为 Release（tag 取 version 文件 → v<版本>）
+```
+
+- **令牌**：环境变量 `GITHUB_TOKEN`／`GH_TOKEN`；缺则取 `gh auth token`。
+  ⚠ 须具本仓库之 **Contents: Read and write**（细粒度 PAT 须单独授权此仓库 ——
+  授权于 `sutra-web` 者不可用于此）。
+- **同名资产跳过**（重复上传会 422），故可反复运行、补传缺件。
+- ⚠ **`uploads.github.com` 在部分国内 DNS 下返 NXDOMAIN**（`api.github.com` 却正常）——
+  脚本自带 **lookup 兜底**（系统解析失败即改用预置 IP，TLS 仍校验），故不依赖 hosts。
+- 发布后须重跑发布站之同步，禅修页方见新版本：
+  ```bash
+  cd ../yuezang-site && node sync-release.mjs
+  ```
+
 - Web 包：纯 Node 实现 zip（条目排序 + 固定时间戳，可复现）；发布前自动跑全量检查，
   打包后读回 zip 逐条 inflate + CRC32 + 逐文件 sha256 复核。
   部署与 PWA 安装说明见包内 `RELEASE.md`（任何静态服务器均可，需 http(s)）。
