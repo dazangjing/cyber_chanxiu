@@ -251,6 +251,7 @@ export function buildMeta({ version, tag, release, stats, repo }) {
       name: DATA.canon.name,
       summary: DATA.canon.summary,
       totals: stats.totals,
+      statLabels: DATA.canon.statLabels,
       divisions: stats.divisions,
       canons: stats.canons,
     },

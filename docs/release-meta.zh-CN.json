@@ -53,7 +53,15 @@
   "canon": {
     "name": "《禅七仪规》仪轨单元",
     "summary": "禅修之内核 —— 把《禅七仪规》逐条拆为最小可执行之单位：每一单元含其所属堂规章节、可执行之动作，以及可选之语录。\n\n单元既成，则可依堂规装配为一日之作息；执行之时，按节次行去，事事有着落。",
-    "_units说明": "单元与章节之统计取自 `docs/units-audit.json`（仪轨单元之稽核档）"
+    "_units说明": "单元与章节之统计取自 `docs/units-audit.json`（仪轨单元之稽核档）",
+    "statLabels": {
+      "works": "仪轨单元",
+      "files": "单元之档",
+      "volumes": "章节",
+      "characters": "语录条",
+      "divisions": "章节",
+      "canons": "典籍"
+    }
   },
   "legal": {
     "copyright": [
