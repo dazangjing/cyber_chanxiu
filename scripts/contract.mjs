@@ -1027,7 +1027,7 @@ await check('图标：禅宗圆相，无十字，黑金与金黄两版齐备', a
   // 圆相：一条闭合的环带路径
   assert(/<path d="M[^"]*"/.test(icon), '图标里没有圆相路径')
   assert(icon.includes('#E8B54A'), '黑金版缺少金黄描边色')
-  assert(icon.includes('#15130F'), '黑金版缺少墨夜底色')
+  assert(icon.includes('#012B36'), '黑金版缺少墨夜底色')
   // 十字已被去掉：不得出现横竖相交的十字笔
   const strokes = icon.match(/<path[^>]*stroke="[^"]*"[^>]*\/>/g) ?? []
   for (const st of strokes) {
@@ -1036,7 +1036,7 @@ await check('图标：禅宗圆相，无十字，黑金与金黄两版齐备', a
   }
   // 金黄版：同一套元素，只换主色
   const gold = await readFile(join(ROOT, 'apps/web/icon-gold.svg'), 'utf8')
-  assert(gold.includes('#15130F'), '金黄版缺少墨黑描边色')
+  assert(gold.includes('#012B36'), '金黄版缺少墨黑描边色')
   assert(gold.includes('#E8B54A'), '金黄版缺少金黄底色')
   const shapeOf = (t) => (t.match(/d="(M[^"]*)"/) ?? [])[1]
   assert(shapeOf(icon) === shapeOf(gold), '两版图形的圆相不一致（应只换主色）')
@@ -1126,7 +1126,7 @@ await check('图标：各端资产齐备且引用正确', async () => {
   assert(fg.includes('#E8B54A'), 'Android 前景缺金黄描边')
   const bg = await readFile(
     join(ROOT, 'apps/android/app/src/main/res/values/ic_launcher_background.xml'), 'utf8')
-  assert(bg.includes('#15130F'), 'Android 背景色与黑金版不一致')
+  assert(bg.includes('#012B36'), 'Android 背景色与黑金版不一致')
 
   // iOS：1024 PNG 两张
   const assets = join(ROOT, 'apps/ios/Chanxiu/Chanxiu/Assets.xcassets')
@@ -1186,7 +1186,7 @@ await check('跨端一致：各端底色与当前主题相同', async () => {
   ]
   for (const [file, want] of shells) {
     const text = await readFile(join(ROOT, file), 'utf8')
-    // 颜色可能被写成 0xFF15130F 或 UIColor 分量，逐个认
+    // 颜色可能被写成 0xFF012B36 或 UIColor 分量，逐个认
     const hex = want.slice(1)
     const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 10))
     const ok =

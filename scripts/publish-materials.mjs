@@ -46,7 +46,7 @@ const CHROME =
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 /** 标志之底色（取自 `apps/web/icon.svg`）—— 鸿蒙分层图标之背景层 */
-const BRAND_BG = '#15130F'
+const BRAND_BG = '#012B36'
 
 const ICONS_ONLY = process.argv.includes('--icons')
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

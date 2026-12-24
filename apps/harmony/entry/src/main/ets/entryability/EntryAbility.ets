@@ -24,7 +24,7 @@ export default class EntryAbility extends UIAbility {
   /** 状态栏是否用深色图标（浅色背景） */
   private barIsDark: boolean = false;
   /** 状态栏/导航栏底色（随主题换） */
-  private barColor: string = '#15130F';
+  private barColor: string = '#012B36';
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(0x0000, TAG, 'onCreate');
@@ -201,7 +201,7 @@ export default class EntryAbility extends UIAbility {
   /** 把当前的主题底色与图标明暗套到系统条上 */
   private applyBarAppearance(): void {
     const dark = this.barIsDark;
-    const bg = this.barColor || '#15130F';
+    const bg = this.barColor || '#012B36';
     const fg = dark ? '#17150F' : '#F2EDE3';
     try {
       window.getLastWindow(this.context).then((win: window.Window) => {

@@ -14,7 +14,7 @@ from pathlib import Path
 OUT = Path(__file__).parent
 
 # ── 配色 ──────────────────────────────────────────────
-BLACK_BG = "#15130F"     # 墨夜底
+BLACK_BG = "#012B36"     # 墨夜底（深青）
 GOLD = "#E8B54A"        # 金黄
 GOLD_DEEP = "#C9962F"
 

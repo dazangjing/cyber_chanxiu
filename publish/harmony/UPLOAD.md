@@ -29,7 +29,7 @@ bash scripts/build.sh harmony    # 再编译鸿蒙包
 ## 二、资质闸门
 
 ### 应用图标分层上传 —— 📄 由管线备齐（素材见 `assets/`）
-- 办理：前景图与背景图**各 1024×1024，分别上传**：前景透明底、标识居中；背景方形满幅纯色 #15130F。**不得自行裁切圆角，不得在资源内添加内间距** —— 遮罩与布局由系统施加。扁平合成图不合分层规格，AppGallery Connect 后台须分别上传两张
+- 办理：前景图与背景图**各 1024×1024，分别上传**：前景透明底、标识居中；背景方形满幅纯色 #012B36。**不得自行裁切圆角，不得在资源内添加内间距** —— 遮罩与布局由系统施加。扁平合成图不合分层规格，AppGallery Connect 后台须分别上传两张
 - 责任方：开发者
 - 依据：华为体验设计规范（应用图标）<https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/ux-guidelines-general-0000001760708152>
 - 编号：无（以 AppGallery Connect 之素材记录为准）
@@ -79,7 +79,7 @@ bash scripts/build.sh harmony    # 再编译鸿蒙包
 | 素材 | 要求 | 文件 |
 | --- | --- | --- |
 | 应用图标（前景图） | 1024×1024 PNG，透明底，标识居中 —— **单独上传** | `../assets/icon-foreground-1024.png` |
-| 应用图标（背景图） | 1024×1024 PNG，方形满幅纯色 #15130F —— **单独上传** | `../assets/icon-background-1024.png` |
+| 应用图标（背景图） | 1024×1024 PNG，方形满幅纯色 #012B36 —— **单独上传** | `../assets/icon-background-1024.png` |
 | 扁平合成图 | 1024×1024 PNG —— **不合分层规格，勿上传**（仅供他店与发布页用） | `../assets/icon-1024.png` |
 | 商店截图 | 1080×1920 手机截图 7 张（至少 2 张） | `../assets/screenshot-01..07-*.png` |
 | 隐私政策 | 公开 URL | https://www.yuezangjing.com/privacy.html |

@@ -34,7 +34,7 @@ PATH = path_m.group(1)
 # 坐标是品牌资产的一部分，写死最稳。
 DOT_CX, DOT_CY, DOT_R = 301.73, 115.24, 10.0
 
-BG = "#15130F"
+BG = "#012B36"
 GOLD = "#E8B54A"
 VERMILION = "#E2483D"   # 朱丹：App 的「进行中 / 行动」主色
 MOON = "#F2EDE3"         # 米白：正文色

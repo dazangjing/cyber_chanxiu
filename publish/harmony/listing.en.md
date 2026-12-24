@@ -17,7 +17,7 @@
 | 支持 URL | https://github.com/dazangjing/cyber_chanxiu/issues |
 | 营销 URL | https://www.yuezangjing.com/chanxiu.html |
 | 源码仓库 | https://github.com/dazangjing/cyber_chanxiu |
-| 应用图标（分层上传） | Foreground `../assets/icon-foreground-1024.png` (1024×1024, transparent ground, mark centred) + background `../assets/icon-background-1024.png` (1024×1024, square, full-bleed solid #15130F) — upload the two files separately; do not round the corners yourself and do not add padding inside the artwork |
+| 应用图标（分层上传） | Foreground `../assets/icon-foreground-1024.png` (1024×1024, transparent ground, mark centred) + background `../assets/icon-background-1024.png` (1024×1024, square, full-bleed solid #012B36) — upload the two files separately; do not round the corners yourself and do not add padding inside the artwork |
 | 截图 | 7 phone screenshots at 1080×1920, in `../assets/` (at least 2) |
 
 ### 发布方（开发者）信息（Publisher details）
@@ -126,7 +126,7 @@ The application code, and the works created or arranged by the developer (the di
 | 素材 | 要求 | 现状 |
 | --- | --- | --- |
 | 应用图标（前景图） | 1024×1024 PNG, transparent ground, mark centred — uploaded as the foreground layer; do not round the corners yourself and do not add padding inside the artwork | `../assets/icon-foreground-1024.png` |
-| 应用图标（背景图） | 1024×1024 PNG, square, full-bleed solid #15130F — uploaded as the background layer; the system applies the mask and the layout | `../assets/icon-background-1024.png` |
+| 应用图标（背景图） | 1024×1024 PNG, square, full-bleed solid #012B36 — uploaded as the background layer; the system applies the mask and the layout | `../assets/icon-background-1024.png` |
 | 扁平合成图（**不合分层规格，勿上传**） | 1024×1024 PNG | `../assets/icon-1024.png`（仅供他店与发布页用） |
 | 商店截图 | 7 phone screenshots at 1080×1920 (at least 2) | `../assets/screenshot-01..07-*.png` |
 | 隐私政策 | Public URL | https://www.yuezangjing.com/privacy.html |

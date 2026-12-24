@@ -22,7 +22,7 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
 
 # ── 配色（与设计系统一致，见 brand-spec.md）────────────────
-BLACK_BG = "#15130F"     # 墨夜底
+BLACK_BG = "#012B36"     # 墨夜底（深青）
 GOLD = "#E8B54A"        # 金黄
 GOLD_DEEP = "#C9962F"
 
@@ -69,12 +69,17 @@ def enso(r, start_deg, sweep_deg, w_start, w_body, w_end, steps=260, cx=None, cy
     return d, centers[0], w_start
 
 
-def draw(r=148, start_deg=-72, sweep_deg=352, w_start=27, w_body=14, w_end=5):
+def draw(r=143, start_deg=-72, sweep_deg=352, w_start=36, w_body=25, w_end=4):
+    """圆相之参数 —— **以已定稿之 `apps/web/icon.svg` 为准**（2026-12-24 归一）
+
+    昔此函数之参数与已定稿资产已漂移（脚本出环带 15.8px，契约要求 ≥24px），
+    致重跑脚本即得细环之异形。今据已定稿资产反推此组参数（点距 <1px），
+    故脚本与资产同源：改此组参数须同时重出图标并跑契约。"""
     """返回圆相的 SVG 片段（不含背景）"""
     d, s0, ws = enso(r, start_deg, sweep_deg, w_start, w_body, w_end)
     return (
         f'  <path d="{d}" fill="%s"/>\n'
-        f'  <circle cx="{f(s0[0])}" cy="{f(s0[1])}" r="{f(ws / 2)}" fill="%s"/>\n'
+        f'  <circle cx="{f(s0[0])}" cy="{f(s0[1])}" r="{f(ws / 2)}" fill="%s" fill-opacity="0.5"/>\n'
     )
 
 
@@ -128,7 +133,7 @@ print("写出", and_fg.relative_to(ROOT))
 and_bg.write_text(
     '<?xml version="1.0" encoding="utf-8"?>\n'
     '<resources>\n'
-    '    <color name="ic_launcher_background">#15130F</color>\n'
+    '    <color name="ic_launcher_background">' + BLACK_BG + '</color>\n'
     '</resources>\n',
     encoding="utf-8",
 )

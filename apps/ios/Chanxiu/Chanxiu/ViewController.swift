@@ -15,9 +15,9 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
     /// 状态栏/导航栏底色（随主题换）
     private var barBackgroundColor: UIColor = ViewController.bgColor
 
-    /// #15130F —— 与 Web 端 --bg-1 / theme-color 一致，避免启动白闪
-    /// （墨夜：暖调墨黑。改主题色时三处必须同步：styles.css、themes.xml、这里）
-    private static let bgColor = UIColor(red: 21.0 / 255.0, green: 19.0 / 255.0, blue: 15.0 / 255.0, alpha: 1.0)
+    /// #012B36 —— 与 Web 端 --bg-1 / theme-color 一致，避免启动白闪
+    /// （墨夜：深青墨夜。改主题色时三处必须同步：styles.css、themes.xml、这里）
+    private static let bgColor = UIColor(red: 1.0 / 255.0, green: 43.0 / 255.0, blue: 54.0 / 255.0, alpha: 1.0)
 
     override func loadView() {
         let v = UIView()

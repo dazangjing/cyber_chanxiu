@@ -126,7 +126,7 @@ The application code, and the works created or arranged by the developer (the di
 | 应用图标 | 512×512 PNG (Play) | `../assets/icon-512.png` |
 | 应用图标（高分辨率母本） | 1024×1024 PNG (spare / other stores) | `../assets/icon-1024.png` |
 | 分层图标（前景） | 1024×1024 PNG, transparent ground, mark centred (for the layered HarmonyOS upload; may also be kept as a spare) | `../assets/icon-foreground-1024.png` |
-| 分层图标（背景） | 1024×1024 PNG, square, full-bleed solid #15130F (for the layered HarmonyOS upload; may also be kept as a spare) | `../assets/icon-background-1024.png` |
+| 分层图标（背景） | 1024×1024 PNG, square, full-bleed solid #012B36 (for the layered HarmonyOS upload; may also be kept as a spare) | `../assets/icon-background-1024.png` |
 | 商店截图 | At least 2; 7 phone screenshots at 1080×1920 are ready | `../assets/screenshot-01..07-*.png` |
 | 功能图 | 1024×500 PNG (optional) | May be cropped from the release page, or left empty |
 | 隐私政策 | Public URL | https://www.yuezangjing.com/privacy.html |

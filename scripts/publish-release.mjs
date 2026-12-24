@@ -280,17 +280,26 @@ if (!release) {
   console.log('✓ 发行说明已刷新')
 }
 
-// 已有资产之同名者跳过（重复上传会 422）；--force 则先删后传
+// 已有资产之同名者：**内容有变才重传**（比对本地 sha256 与远端 digest）——
+// 内容未变者跳过（重复上传会 422），故重跑此脚本不必重传数百 MB 之桌面包；
+// 内容有变者先删后传（同名资产不可覆盖）。`--force` 则一律先删后传。
 const existing = new Map((release.assets || []).map((a) => [a.name, a]))
+
+/** 本地文件之 SHA-256（十六进制） */
+function sha256Of(file) {
+  return createHash('sha256').update(readFileSync(file)).digest('hex')
+}
 
 for (const name of assets) {
   const old = existing.get(name)
   if (old) {
-    if (!force) {
-      console.log(`· 跳过（已存在）：${name}`)
+    const local = sha256Of(join(RELEASE_DIR, name))
+    const remote = String(old.digest || '').replace(/^sha256:/, '')
+    if (!force && remote === local) {
+      console.log(`· 跳过（内容未变）：${name}`)
       continue
     }
-    console.log(`  × 删除旧资产：${name}`)
+    console.log(`  × 删除旧资产（内容有变）：${name}`)
     await deleteAsset(TOKEN, repo, old.id)
   }
   process.stdout.write(`  ↑ 上传 ${name} …`)

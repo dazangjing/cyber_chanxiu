@@ -117,8 +117,8 @@ def build(src_path: Path, out_path: Path, bg: str, fg: str, dot: str | None):
 # 当前在用：B 案（中心一点要去掉）
 build(ROOT / "apps" / "web" / "icon.svg",
       OUT / "v3-fat-black.svg",
-      bg="#15130F", fg="#E8B54A", dot=None)
+      bg="#012B36", fg="#E8B54A", dot=None)
 
 build(ROOT / "apps" / "web" / "icon-gold.svg",
       OUT / "v3-fat-gold.svg",
-      bg="#E8B54A", fg="#15130F", dot=None)
+      bg="#E8B54A", fg="#012B36", dot=None)

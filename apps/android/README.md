@@ -29,8 +29,8 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 |---|---|
 | 站点加载 | `WebViewAssetLoader`（https origin）——ES 模块与 PWA 服务工作者需要真实 origin；`file://` 下模块脚本被 CORS 阻止 |
 | 录音权限 | `RECORD_AUDIO` 运行时申请；页面 `getUserMedia` 时只授予 `RESOURCE_AUDIO_CAPTURE` |
-| 网络 | **刻意不申请 INTERNET**——应用本体零外部请求，系统层兜底（ADR-005 隐私默认） |
-| 主题 | 深色 #15130F（与 web 版 `--bg-1` 同值，墨夜暖调墨黑），无 ActionBar，自适应启动图标（与 web 版 icon.svg 同形） |
+| 网络 | 应用本体零外部请求；**声明 INTERNET 权限**仅供用户自填之点评服务（深评）所用，不填则一处不出（ADR-005 隐私默认；ADR-008 之自配点评服务） |
+| 主题 | 深色 #012B36（与 web 版 `--bg-1` 同值，墨夜深青），无 ActionBar，自适应启动图标（与 web 版 icon.svg 同形） |
 | 熄屏显示 | Activity 带 `showWhenLocked` + `turnScreenOn`，WebView `setKeepScreenOn(true)`——熄屏全屏闹钟可见 |
 | 离线 | https origin（`appassets.androidx.app`），Service Worker 可注册，`sw.js` 在站点根目录，作用域覆盖全应用 |
 | 版本 | `compileSdk 36 / minSdk 26 / targetSdk 36`，applicationId `com.chanxiu.app` |

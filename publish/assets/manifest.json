@@ -5,88 +5,88 @@
     {
       "name": "icon-1024.png",
       "purpose": "应用图标 1024×1024（App Store／鸿蒙扁平合成图）",
-      "bytes": 29834,
-      "sha256": "0c737b14f4f3c1f36b91a5453baf92d0dc2ce1b64b50402c3c22cea0ac7165b9",
+      "bytes": 29746,
+      "sha256": "13adf42b193e703b09db28254bcd993e98ae20558cdd1af666e29ff35980f522",
       "width": 1024,
       "height": 1024
     },
     {
       "name": "icon-512.png",
       "purpose": "应用图标 512×512（Google Play）",
-      "bytes": 13671,
-      "sha256": "5b8f33ca17b6bccd836c4a25931804ee1f1dc8c031a1e8a9bc427a7ba59c93b2",
+      "bytes": 13543,
+      "sha256": "60a2d47df4a820eb943673bf1412092eb0eedf07341de8b0bf15f8357d85473b",
       "width": 512,
       "height": 512
     },
     {
       "name": "icon-foreground-1024.png",
       "purpose": "鸿蒙分层图标之前景（透明底，标识居中）",
-      "bytes": 31236,
-      "sha256": "5465c451f2ac99e43dfbea142ba3297fd6512a34dfa2144a4d709c18f511c333",
+      "bytes": 31614,
+      "sha256": "8f041ccab6f1aca2bd71109751beeef9d025cd727f7b8ee570e70df68af4e64f",
       "width": 1024,
       "height": 1024
     },
     {
       "name": "icon-background-1024.png",
       "purpose": "鸿蒙分层图标之背景（方形满幅纯色）",
-      "bytes": 5236,
-      "sha256": "7e0aead60588414e9d12b29ce0e1cca7c79a091f43c64ac9d54b16b615cee292",
+      "bytes": 5235,
+      "sha256": "88c7fe4affc35267f4e0e577fca0adb5a4b7dbddfc6973d668b2e9d16ee533c1",
       "width": 1024,
       "height": 1024
     },
     {
       "name": "screenshot-01-today.png",
       "purpose": "首页：今日日程与当前进行中之单元",
-      "bytes": 318331,
-      "sha256": "fa928035e9f6b6bf99cd97db1b2a54ba80ba363f3e8de70860e54ef50ae02c2b",
+      "bytes": 371330,
+      "sha256": "13738e6bd892ce3a697f8c4ea0a07d0fa4b9a5509776a4bc378cf3549cdbf977",
       "width": 1080,
       "height": 1920
     },
     {
       "name": "screenshot-02-session.png",
       "purpose": "正在禅修：进行中之单元与旁白",
-      "bytes": 256418,
-      "sha256": "e5d749bfc43e9561680a73329ae82d5ec964a2d00c335282317ac05473dffc6f",
+      "bytes": 287651,
+      "sha256": "c984ec82de4e00c447d980771f70d66a21f6d5dde7f5e3e6e99410e1d31044db",
       "width": 1080,
       "height": 1920
     },
     {
       "name": "screenshot-03-schedule.png",
       "purpose": "日程：一日之作息编排",
-      "bytes": 302294,
-      "sha256": "4721ed8d5733f22e3bcc60f02de6db25360a4153453b0c79a6060e3796483060",
+      "bytes": 372938,
+      "sha256": "f67d7a377940f9c4e9a779f63b8a2b8daf60d067b0c16540bc134c7526fccba7",
       "width": 1080,
       "height": 1920
     },
     {
       "name": "screenshot-04-plan.png",
       "purpose": "计划：禅修计划之排程结果",
-      "bytes": 347737,
-      "sha256": "3b3cf43678ff19acfd918e10d1dbbed9815e4843e10d69dba45575cf067ba63f",
+      "bytes": 409815,
+      "sha256": "b3c04551e1e07fcf3a9f6912ab222669d1a4897260b2b90be82579d17fd24b98",
       "width": 1080,
       "height": 1920
     },
     {
       "name": "screenshot-05-ritual.png",
       "purpose": "仪轨库：120 个仪轨单元之目录",
-      "bytes": 293642,
-      "sha256": "f750b5ebee34acaaac90726a5eb2d61dcb81925b01c8a0f1b7c77652227154f0",
+      "bytes": 357654,
+      "sha256": "6bb85a1f628a205dde0b188fa027526ceea2526227638da22b9380144d273320",
       "width": 1080,
       "height": 1920
     },
     {
       "name": "screenshot-06-history.png",
       "purpose": "历史：禅修记录与趋势",
-      "bytes": 285712,
-      "sha256": "a614c07bb9ffd30177e58e24de1973964df541b3f66fb2d9d8328270782c535c",
+      "bytes": 350325,
+      "sha256": "487fb5983817d17ef9af743b02f9f22469f1b5122ff80a54408bf55c2131edd7",
       "width": 1080,
       "height": 1920
     },
     {
       "name": "screenshot-07-settings.png",
       "purpose": "设置：主题、堂规与旁白之配置",
-      "bytes": 316999,
-      "sha256": "33f9498f28e1b7be262a0d716bc6da79189c113f8360e5c526591114075abc5d",
+      "bytes": 383720,
+      "sha256": "8871c6375352afea8f754e2f8a9bbf6362bf5e29fa061025d1e3090b952b5f8e",
       "width": 1080,
       "height": 1920
     }

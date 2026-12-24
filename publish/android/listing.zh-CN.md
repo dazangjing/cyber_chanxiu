@@ -139,7 +139,7 @@ Web（PWA）、桌面（Electron）、Android、iOS、鸿蒙OS —— 五端同�
 | 应用图标 | 512×512 PNG（Play） | `../assets/icon-512.png` |
 | 应用图标（高分辨率母本） | 1024×1024 PNG（备用／他店） | `../assets/icon-1024.png` |
 | 分层图标（前景） | 1024×1024 PNG，透明底，标识居中（供鸿蒙分层上传，亦可留作备用） | `../assets/icon-foreground-1024.png` |
-| 分层图标（背景） | 1024×1024 PNG，方形满幅纯色 #15130F（供鸿蒙分层上传，亦可留作备用） | `../assets/icon-background-1024.png` |
+| 分层图标（背景） | 1024×1024 PNG，方形满幅纯色 #012B36（供鸿蒙分层上传，亦可留作备用） | `../assets/icon-background-1024.png` |
 | 商店截图 | 至少 2 张；本应用备 7 张 1080×1920 手机截图 | `../assets/screenshot-01..07-*.png` |
 | 功能图 | 1024×500 PNG（可选） | 可自发布页截取，或留空 |
 | 隐私政策 | 公开 URL | https://www.yuezangjing.com/privacy.html |

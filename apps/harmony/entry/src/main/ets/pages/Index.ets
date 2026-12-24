@@ -41,11 +41,11 @@ struct Index {
         })
         .width('100%')
         .height('100%')
-        .backgroundColor('#15130F')
+        .backgroundColor('#012B36')
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#15130F')
+    .backgroundColor('#012B36')
   }
 
   /**

@@ -79,7 +79,7 @@ function createWindow() {
     minHeight: 640,
     show: !SMOKE,
     title: '禅修',
-    backgroundColor: '#15130F',
+    backgroundColor: '#012B36',
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       contextIsolation: true,

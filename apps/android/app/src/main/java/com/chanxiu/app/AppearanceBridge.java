@@ -47,7 +47,7 @@ public class AppearanceBridge {
             // Android 15+ 是 edge-to-edge，系统条透明，这行自然无效。
             // 底色由 setBarColor 按主题给；这里只在还没收到过底色时兜底
             if (!barColorSet) {
-                int bg = dark ? 0xFF15130F : 0xFFEEF3F6;
+                int bg = dark ? 0xFF012B36 : 0xFFEEF3F6;
                 try {
                     window.setStatusBarColor(bg);
                     window.setNavigationBarColor(bg);

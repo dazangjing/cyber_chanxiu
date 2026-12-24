@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
-        webView.setBackgroundColor(0xFF15130F);
+        webView.setBackgroundColor(0xFF012B36);
 
         // 熄屏全屏闹钟：屏幕常亮，闹钟层才看得见（桌面端窗口常驻，等价效果）
         webView.setKeepScreenOn(true);

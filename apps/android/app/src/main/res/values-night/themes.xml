@@ -2,8 +2,8 @@
 <!-- 夜间（跟随系统）：夜修配色 -->
 <resources>
     <style name="Theme.Chanxiu" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#15130F</item>
-        <item name="android:statusBarColor">#15130F</item>
-        <item name="android:navigationBarColor">#15130F</item>
+        <item name="android:windowBackground">#012B36</item>
+        <item name="android:statusBarColor">#012B36</item>
+        <item name="android:navigationBarColor">#012B36</item>
     </style>
 </resources>

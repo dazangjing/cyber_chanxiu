@@ -17,7 +17,7 @@
 | 支持 URL | https://github.com/dazangjing/cyber_chanxiu/issues |
 | 营销 URL | https://www.yuezangjing.com/chanxiu.html |
 | 源码仓库 | https://github.com/dazangjing/cyber_chanxiu |
-| 应用图标（分层上传） | 前景图 `../assets/icon-foreground-1024.png`（1024×1024，透明底，标识居中）＋背景图 `../assets/icon-background-1024.png`（1024×1024，方形满幅纯色 #15130F）—— 两张分别上传，不得自行裁切圆角，不得在资源内添加内间距 |
+| 应用图标（分层上传） | 前景图 `../assets/icon-foreground-1024.png`（1024×1024，透明底，标识居中）＋背景图 `../assets/icon-background-1024.png`（1024×1024，方形满幅纯色 #012B36）—— 两张分别上传，不得自行裁切圆角，不得在资源内添加内间距 |
 | 截图 | 1080×1920 手机截图 7 张，见 `../assets/`（至少 2 张） |
 
 ### 发布方（开发者）信息
@@ -139,7 +139,7 @@ Web（PWA）、桌面（Electron）、Android、iOS、鸿蒙OS —— 五端同�
 | 素材 | 要求 | 现状 |
 | --- | --- | --- |
 | 应用图标（前景图） | 1024×1024 PNG，透明底，标识居中 —— 分层上传，**不得自行裁切圆角，不得在资源内添加内间距** | `../assets/icon-foreground-1024.png` |
-| 应用图标（背景图） | 1024×1024 PNG，方形满幅纯色 #15130F —— 与前景图分别上传，遮罩与布局由系统施加 | `../assets/icon-background-1024.png` |
+| 应用图标（背景图） | 1024×1024 PNG，方形满幅纯色 #012B36 —— 与前景图分别上传，遮罩与布局由系统施加 | `../assets/icon-background-1024.png` |
 | 扁平合成图（**不合分层规格，勿上传**） | 1024×1024 PNG | `../assets/icon-1024.png`（仅供他店与发布页用） |
 | 商店截图 | 1080×1920 手机截图 7 张（至少 2 张） | `../assets/screenshot-01..07-*.png` |
 | 隐私政策 | 公开 URL | https://www.yuezangjing.com/privacy.html |

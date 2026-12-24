@@ -5,14 +5,14 @@
  * 每一套都从禅门里取一个具体的东西来，不是随手配的色：
  *
  *   晨光 dawn    亮底，冷调灰蓝；白天用。宣纸的冷白
- *   墨夜 ink     暖调墨黑，松烟墨与旧纸；**默认**。灯下的夜修
+ *   墨夜 ink     深青墨夜，墨色浸夜如深潭；**默认**。灯下的夜修
  *   夜修 night   冷调深蓝，夜空与深水
  *   黄檗 huangbo 暖亮土黄。黄檗宗（临济正宗）的寺院墙与老柏
  *   汝窑 ruyao   冷柔天青。宋代汝窑釉色，「雨过天青云破处」
  *   枯木 kumoku  中暗近无彩。枯山水的「枯」那一半：木石的灰
  *
  * 默认选墨夜：禅修多在灯下、在夜里，且深色不刺眼；
- * 暖调墨黑又比冷蓝更像「夜里的静」，不是纯黑的压抑。
+ * 深青比纯黑更有「夜里的静」，比冷蓝更沉，不是压抑。
  *
  * 存在哪：单独的键（`chanxiu.theme`），不进 Settings——
  * 主题要在**首屏之前**生效（否则会闪一下白底），
@@ -33,7 +33,7 @@ export const DEFAULT_THEME: ThemeName = 'ink'
 
 /** 六套主题的清单（设置页按这个顺序显示） */
 export const THEMES: Array<{ id: ThemeName; name: string; hint: string }> = [
-  { id: 'ink', name: '墨夜', hint: '暖调墨黑 · 灯下夜修' },
+  { id: 'ink', name: '墨夜', hint: '深青墨夜 · 灯下夜修' },
   { id: 'dawn', name: '晨光', hint: '亮底灰蓝 · 白天用' },
   { id: 'night', name: '夜修', hint: '冷调深蓝 · 夜空深水' },
   { id: 'huangbo', name: '黄檗', hint: '暖亮土黄 · 寺院老柏' },
@@ -92,7 +92,7 @@ export function resolveTheme(t: ThemeName): ThemeId {
 /** 每套主题的状态栏底色（与 styles.css 的 --bg-1 同值） */
 const BAR_COLOR: Record<ThemeId, string> = {
   dawn: '#EEF3F6',
-  ink: '#15130F',
+  ink: '#012B36',
   night: '#0F1B28',
   huangbo: '#F5EFE1',
   ruyao: '#E2EDEA',
@@ -110,7 +110,7 @@ const LIGHT_THEMES: ThemeId[] = ['dawn', 'huangbo', 'ruyao']
  * 得让人一眼看见底色与主色差在哪。
  */
 export const THEME_SWATCH: Record<ThemeId, [string, string, string]> = {
-  ink: ['#15130F', '#D96A5C', '#BF9540'],
+  ink: ['#012B36', '#E5836F', '#D3A955'],
   dawn: ['#EEF3F6', '#E2483D', '#B0700F'],
   night: ['#0F1B28', '#E06C5C', '#C19733'],
   huangbo: ['#F5EFE1', '#C83120', '#896113'],
