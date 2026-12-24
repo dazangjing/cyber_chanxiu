@@ -162,6 +162,10 @@ run_android() {
   if ! command -v java >/dev/null 2>&1; then
     die "本机没有 java（需要 JDK 17+；本工程用 Java 17 target）"
   fi
+
+  note "先刷新 web 产物（安卓壳装的是同一份）"
+  node scripts/build.mjs
+
   if [ ! -f apps/android/local.properties ]; then
     note "没有 local.properties，Gradle 将用 ANDROID_HOME 或默认路径找 SDK"
   fi

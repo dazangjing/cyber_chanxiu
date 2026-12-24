@@ -491,7 +491,7 @@ node scripts/check.mjs
 | 状态栏明暗 | 无系统条 | 随主题切换（图标 + 底色） | 随主题切换（`preferredStatusBarStyle`） | 无系统条 | 随主题切换（`setWindowSystemBarProperties`） |
 | 安全区 | `env(safe-area-inset-*)` | `WindowInsets` + 挖孔，原生注入 `--sa-*` | `safeAreaInsets`，原生注入 `--sa-*` | 无 | `getWindowAvoidArea`，原生注入 `--sa-*` |
 | 后台计时 | 被节流 | 被节流（后续接 AlarmManager） | 被节流（本地通知） | 被节流（后续接主进程定时） | 被节流 |
-| 外部请求 | 无（除非用户自填了点评服务） | 仅用户自填的点评服务（其余无 INTERNET 依赖） | 无 | 无（`app://` 只映射本地文件） | 无 |
+| 外部请求 | 无（除非用户自填了点评服务） | 仅用户自填的点评服务（应用本体零请求；`INTERNET` 权限仅供该服务所用） | 无 | 无（`app://` 只映射本地文件） | 无 |
 | 本机构建 | 零依赖 | JDK 17+（21 最稳）+ Android SDK + Gradle ≥9.6 | 完整 Xcode（`xcode-select` 没指向也没关系，脚本会自己找） | Electron | 需 DevEco 的 hvigor |
 
 **「同一功能不同表现」的防线**（`scripts/contract.mjs` 守着，93 项）：
@@ -548,21 +548,49 @@ bash scripts/build.sh all          # 出各端发行包（入 release/）
 node scripts/publish-release.mjs    # 上传为 Release（tag 取 version 文件 → v<版本>）
 ```
 
-- **令牌**：环境变量 `GITHUB_TOKEN`／`GH_TOKEN`；缺则取 `gh auth token`。
+- **令牌**：环境变量 `GITHUB_TOKEN`／`GH_TOKEN`；缺则依次取 `gh auth token`、
+  **git 凭据助手**（`git credential fill`）、`keys/github-release-token.txt`、
+  `~/.github-token`。
   ⚠ 须具本仓库之 **Contents: Read and write**（细粒度 PAT 须单独授权此仓库 ——
-  授权于 `sutra-web` 者不可用于此）。
-- **同名资产跳过**（重复上传会 422），故可反复运行、补传缺件。
-- ⚠ **`uploads.github.com` 在部分国内 DNS 下返 NXDOMAIN**（`api.github.com` 却正常）——
-  脚本自带 **lookup 兜底**（系统解析失败即改用预置 IP，TLS 仍校验），故不依赖 hosts。
+  授权于 `sutra-web` 者不可用于此：实测其对本仓库之 PATCH 返 403
+  「Resource not accessible by personal access token」）。
+- **同名资产跳过**（重复上传会 422），故可反复运行、补传缺件；`--force` 则先删后传
+  （同名资产内容有变时用之）。
+- ⚠ **`uploads.github.com` 在部分国内 DNS 下返 NXDOMAIN**（`api.github.com` 偶尔亦然）——
+  脚本自带 **lookup 兜底**（系统解析失败即改用预置 IP，TLS 仍校验），故不依赖 hosts；
+  **API 与上传皆走 `https.request`**，不走 `fetch`（后者无自定义 lookup 之途）。
 - 发布后须重跑发布站之同步，禅修页方见新版本：
   ```bash
   cd ../yuezang-site && node sync-release.mjs
   ```
 
+### 上架素材（logo、应用截图、描述）
+
+```bash
+node scripts/publish-materials.mjs   # 生成图标与截图（publish/assets/）
+node scripts/publish-release.mjs     # 连同素材一并上传为 Release 资产
+```
+
+- 参照 `yuezangjing`（阅藏）之发布要求备齐：
+  **应用图标** 1024×1024／512×512（`icon-1024.png`／`icon-512.png`）、
+  **鸿蒙分层图标**之前景（透明底）与背景（满幅纯色）各 1024×1024
+  （AGC 须分别上传，不可传扁平合成图）、
+  **应用截图** 1080×1920 × 7（首页／禅修中／日程／计划／仪轨／历史／设置）。
+- **上架文案**：Android（Google Play）与鸿蒙（AppGallery）两平台，
+  中／英双语，含完整描述、关键词、内容分级、数据安全、审核备注与上传指引 ——
+  皆在 `publish/android/`、`publish/harmony/`（详见 `publish/README.md`）。
+- 素材之真源在 `publish/`（入库）；发布时复制入 `release/` 再上传，
+  故 Release 之资产名为 `chanxiu-icon-*.png`、`chanxiu-screenshot-*.png`、
+  `chanxiu-listing-*.md`、`chanxiu-upload-guide-*.md`，
+  另有 `chanxiu-store-materials-<版本>.json`（素材清单，含各件 SHA-256）。
+- 发布页 <https://www.yuezangjing.com/chanxiu.html> 之图标与截图即取自该 Release。
+
 - Web 包：纯 Node 实现 zip（条目排序 + 固定时间戳，可复现）；发布前自动跑全量检查，
   打包后读回 zip 逐条 inflate + CRC32 + 逐文件 sha256 复核。
   部署与 PWA 安装说明见包内 `RELEASE.md`（任何静态服务器均可，需 http(s)）。
-- Android 包：debug 签名（开发/自装）；`adb install` 即可。无 INTERNET 权限。
+- Android 包：debug 签名（开发/自装）；`adb install` 即可。
+  声明 `INTERNET` 权限，**仅供用户自填之点评服务（深评）所用** —— 应用本体零外部请求，
+  不填该服务则一处不出（此权限之实际用途另见 `publish/android/UPLOAD.md`）。
 - 桌面包：官方 Electron 运行时 + 壳 + 同一份 web 产物；解压即 `禅修.app`。
   打包内含隐藏窗口冒烟（页面加载 + boot 渲染断言）。
   注意：冒烟以 `env -u ELECTRON_RUN_AS_NODE` 启动——shell 里若设了该变量，

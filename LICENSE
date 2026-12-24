@@ -1,0 +1,47 @@
+赛博禅修（Chanxiu）· 许可声明
+================================================================================
+
+著作权人：禅修项目（Chanxiu）
+版权年份：2026
+
+本项目之软件代码采 **MIT License** 释出（其条款全文见下）。
+
+本许可适用于「赛博禅修」之以下部分：
+
+  · **软件代码** —— 核心（`packages/core`、`packages/ui`、`packages/platform`）、
+    五端壳（`apps/web`、`apps/android`、`apps/ios`、`apps/harmony`、
+    `apps/desktop`）与构建／发布工具链（`scripts/`）；
+  · **编排成果** —— 《禅七仪规》拆解所得之 120 个仪轨单元（单元之名、
+    次第之序、口令之辞逐字未改）、旁白语料之索引、合成音频内核、
+    界面与图标（六套主题与「香轮」标识）；
+  · **上架素材** —— 应用图标、应用截图与上架文案（`publish/`）。
+
+⚠ **《禅七仪规》原文不在本许可覆盖之内** —— 其著作权归原著者所有。
+本项目系该文本之**下游使用者与日程工具**（引用与编排），非其出版方、
+授权方或代理人。
+
+完整声明（含许可条款与联系方式）见发布站「许可与授权」页：
+<https://www.yuezangjing.com/copyright.html>
+
+--------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 禅修项目（Chanxiu）
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

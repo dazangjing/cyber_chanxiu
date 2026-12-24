@@ -8,16 +8,21 @@
  *   1. profile 目录被上一个残留实例锁住 → 新实例起不来。必须每次用唯一目录。
  *   2. 端口被占 → 调试请求会转给别的 Chrome，看到 0 个 page target。必须先探端口。
  *
- * 用法：node svg2png.mjs <输入.svg> <输出.png> [边长]
+ * 用法：node svg2png.mjs <输入.svg> <输出.png> [边长] [--transparent]
+ *
+ * `--transparent`：页面底色置为透明（输出带 alpha 通道）——
+ * 华为 AppGallery 之**分层图标前景层**须为透明底 PNG，故其渲染须加此旗标。
  */
 import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-const [, , inArg, outArg, sizeArg] = process.argv
+const argv = process.argv.slice(2)
+const TRANSPARENT = argv.includes('--transparent')
+const [inArg, outArg, sizeArg] = argv.filter((a) => !a.startsWith('--'))
 if (!inArg || !outArg) {
-  console.error('用法：node svg2png.mjs <输入.svg> <输出.png> [边长]')
+  console.error('用法：node svg2png.mjs <输入.svg> <输出.png> [边长] [--transparent]')
   process.exit(2)
 }
 const IN = resolve(inArg)
@@ -116,6 +121,12 @@ try {
 
   await send('Page.enable')
   await send('Runtime.enable')
+  // 透明底：页面默认底色覆为全透明（否则截图底色为白，PNG 无 alpha 通道）
+  if (TRANSPARENT) {
+    await send('Emulation.setDefaultBackgroundColorOverride', {
+      color: { r: 0, g: 0, b: 0, a: 0 },
+    })
+  }
   await send('Emulation.setDeviceMetricsOverride', {
     width: PX, height: PX, deviceScaleFactor: 1, mobile: false,
   })
@@ -133,7 +144,10 @@ try {
     console.error('！图片没加载成功：', loaded?.result?.value ?? loaded)
   }
 
-  const shot = await send('Page.captureScreenshot', { format: 'png' })
+  const shot = await send('Page.captureScreenshot', {
+    format: 'png',
+    ...(TRANSPARENT ? { omitBackground: true } : {}),
+  })
   writeFileSync(OUT, Buffer.from(shot.data, 'base64'))
   console.log('写出', OUT)
 } finally {

@@ -1,7 +1,0 @@
-com.chanxiu.app
-color ic_launcher_background
-drawable ic_launcher_foreground
-mipmap ic_launcher
-string app_name
-style Theme_Chanxiu
-xml network_security_config

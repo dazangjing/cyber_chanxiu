@@ -1,116 +1,78 @@
-# ── 依赖 ─────────────────────────────────────────────────
+# ══ 依赖 ═══════════════════════════════════════════════════════
 node_modules/
-.pnpm-store/
-.pnpm-home/
-.home/
-.bundle/
-.gemhome/
-vendor/
 
-# ── 构建产物 ─────────────────────────────────────────────
+# ══ 构建产物（皆可由源码重建，故不入库）══════════════════════
+
+# Web 产物：`node scripts/build.mjs` → apps/web/dist
 dist/
-_site/
-.jekyll-cache/
 
-# ── 鸿蒙构建产物（hvigor）───────────────────────────────
-# sutra-app/ohos/build/  为 hvigor 之中间与最终产物（.hap／.app），
-# 体积大且每次构建皆变，不入库；
-# .hvigor/ 为 hvigor 之缓存与状态目录，同理。
-sutra-app/ohos/build/
-sutra-app/ohos/.hvigor/
-sutra-app/ohos/oh_modules/
-sutra-app/ohos/.preview/
-# 构建脚本临时改写之签名配置备份（异常时留此以供人工复原）
-sutra-app/ohos/build-profile.json5.bak
+# 安卓（Gradle）
+#   · .gradle —— Gradle 缓存与状态
+#   · build/ —— 根工程之构建目录
+#   · app/build/ —— 模块之构建目录（APK、中间件）
+#   · app/src/main/assets/web/ —— web 产物之拷贝（Gradle `copyWeb` 任务）
+#   · local.properties —— 本机 Android SDK 路径（机器相关）
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/app/src/main/assets/web/
+apps/android/local.properties
 
-# ── 语料包（**构建产物**，不入库）────────────────────────────
-# 两端之语料包（`build-corpus.py` 之产出）体积甚巨
-# （桌面端 1.78 GB／移动端 1.78 GB），且系**生成物**——
-# 可由语料源重新构建（`node sutra_lib_tool/scripts/build-dist.mjs corpus`，
-# 约 2 分钟），故不入库。
-#
-# ⚠ **鸿蒙之同步副本** —— `build-ohos.mjs` 会把移动端语料包**复制**入
-# 鸿蒙原生工程之 Web 资源目录（`rawfile/web/corpus/`），
-# 故该路径亦为生成物。
-# ⚠ **历史之误**：提交 `10357b665`（增加桌面端和移动端）曾将
-# **30,637 个语料包文件**（含 96.9 MB 之 `index.bin`）入库，
-# 致 `.git` 膨胀至 2.0 GiB（85,634 对象）—— 故此处列出，
-# 免其复犯。**清除历史须重写历史**（`git filter-repo`），非本可径为，
-# 详见根 `AGENTS.md`「仓库体积」。
-sutra-app/ohos/entry/src/main/resources/rawfile/web/corpus/
-sutra-desktop/src-tauri/resources/corpus/
-sutra-app/public/corpus/
+# 鸿蒙（hvigor / DevEco）
+#   · .hvigor/ —— hvigor 之缓存与状态
+#   · oh_modules/ —— ohpm 依赖
+#   · .preview/ —— 预览器产物
+#   · build/、entry/build/ —— 构建目录（.hap／.app）
+#   · entry/src/main/resources/rawfile/web/ —— web 产物之拷贝（copy-web.sh）
+#   · .codegenie/ —— CodeGenie 之本地状态
+#   · .idea/ —— DevEco 之工程档
+apps/harmony/.hvigor/
+apps/harmony/oh_modules/
+apps/harmony/.preview/
+apps/harmony/build/
+apps/harmony/entry/build/
+apps/harmony/entry/src/main/resources/rawfile/web/
+apps/harmony/.codegenie/
+apps/harmony/.idea/
 
-# ── 语料产物（由 sutra_lib_tool 生成，体积大，不入库）────
-# sutra_md_zh/  sutra_md_tw/  sutra_assets/
-#   —— 简体/繁体阅读版与资源
-# 由 `sutra_lib_tool` 自 xml-p5 生成后落于仓库根，构建时按需重新生成。
-sutra_md_zh/
-sutra_md_tw/
-sutra_assets/
+# iOS（Xcode）
+apps/ios/build/
+apps/ios/DerivedData/
+apps/ios/**/xcuserdata/
+*.xcuserstate
 
-# ── 专题档（sutra_subject/recipe/）与脉络图（sutra_subject/other/）──
-# 专题档虽为人工编纂，然其链接指向 `sutra_md_zh/sutra_md/` 之相对路径，
-# 而该库不入库，故专题档亦不入库（否则链接失效）。
-sutra_subject/
+# 桌面端（Electron）
+apps/desktop/dist/
 
-# ── 签名材料（私钥与证书，不可入库）────────────────────────
-# keys/ 为全仓之统一签名材料目录（桌面端 keys/desktop/、
-# 移动端 Android 之 jks／鸿蒙之 p12 与 AGC 材料）。
-# 安卓签名之密码自环境变数取之：
-# YUEZANG_KEYSTORE / YUEZANG_STORE_PASS / YUEZANG_KEY_PASS
+# 截图：`node scripts/shots.mjs` 之产物（人工核对视觉用，可重生成）
+apps/web/shots/
+
+# 发行件：`bash scripts/build.sh` 之产物（体积大，且每版皆变）
+release/
+
+# ══ 密钥与证书（私钥与证书，不可入库）════════════════════════
 keys/
 *.jks
 *.keystore
+*.p12
+*.p8
+*.cer
+*.pem
+github-token.txt
 
-# ── WebView2 固定版运行时（Windows 7 兼容包用）────────────
-# 微软支持 Windows 7 之最后一条 WebView2 运行时（109 线，末版 109.0.1518.140），
-# 体量大（约 180MB）且可随时重取，故不入库；
-# 备置之法见 sutra-desktop/scripts/prepare-webview2-fixed.sh。
-sutra-desktop/src-tauri/webview2-fixed/
-
-# ── 发布站生成物（node sutra-release/build.mjs 再生）──────
-# packages/ 为指向 dist/ 之符号链接（dist 不入库，链接随机器而变）
-sutra-release/packages/
-sutra-release/.sha256-cache.json
-# ⚠ **release.json／release.js 为 CI 之产物**（`.github/workflows/pages.yml`
-# 于部署前以 `build-pages-manifest.mjs` 自 GitHub Releases 重新生成）——
-# 即线上所读者**永远**取自已发布之资产（版本、体积、SHA-256 皆真）。
-# 故不入库：本地 `build.mjs` 所写者为**本地构建**之哈希（签名与打包
-# 时间戳每次皆异），入库即成「本地之哈希冒充正式发行元数据」，
-# 且读者若照之校验，**必验不过**。不入库则线上不受其害。
-sutra-release/release.json
-sutra-release/release.js
-
-# ── 系统 / 编辑器 ────────────────────────────────────────
+# ══ 系统与编辑器 ═════════════════════════════════════════════
 .DS_Store
 Thumbs.db
-*.log
 .idea/
 .vscode/
 *.swp
+*~
 
-# Python
-__pycache__/
-*.pyc
-
-*.p12
-*.jks
-github-token.txt
-
-# ── 工具链之分析与输出目录（生成物，不入库）────────────────
-# `_analysis/` 之产物（`analysis.json`／`attrs.json` 等）
-# 与 `outputs/` 之目次档（`taisho_toc.json` 等）皆为**中间产物**：
-# 可由 CBETA 源重新生成，体积数 MB，入库无益。
-sutra_lib_tool/outputs/
-sutra_lib_tool/_analysis/*.json
-
-# 构建期之缓存（高德渲染、自然地球下载等；皆可重取，不入库）
+# ══ 日志与缓存 ═══════════════════════════════════════════════
+*.log
+npm-debug.log*
 .cache/
 
-# 行迹图之 PNG 原图（构建期产物，33 MB；应用内所用之 WebP 则入库）
-docs/journey-maps/
-docs/journey-maps.zip
-
-release/
-.codegenie
+# ══ 其它语言之产物 ═══════════════════════════════════════════
+__pycache__/
+*.pyc
