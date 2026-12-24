@@ -611,6 +611,11 @@ node scripts/publish-release.mjs     # 连同素材一并上传为 Release 资�
   `chanxiu-listing-*.md`、`chanxiu-upload-guide-*.md`，
   另有 `chanxiu-store-materials-<版本>.json`（素材清单，含各件 SHA-256）。
 - 发布页 <https://www.yuezangjing.com/chanxiu.html> 之图标与截图即取自该 Release。
+  ⚠ **站点之骨架** —— `index.html` 为**落地首页**（阅藏与禅修两项目之 LOGO 与
+  概要、开发者与联系、开源运作模式、欢迎加入）；禅修之**项目页**为 `chanxiu.html`，
+  阅藏之项目页为 `yuezang.html`。
+  ⚠ **一级菜单 = 首页 ＋ 本页正文各栏目** —— 法定页（隐私政策／许可与授权）
+  与另一项目之链接**移至页脚**。
 
 - Web 包：纯 Node 实现 zip（条目排序 + 固定时间戳，可复现）；发布前自动跑全量检查，
   打包后读回 zip 逐条 inflate + CRC32 + 逐文件 sha256 复核。
