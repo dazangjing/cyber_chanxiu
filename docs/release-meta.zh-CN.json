@@ -1,0 +1,105 @@
+{
+  "_说明": "禅修之发布元数据文案 —— 生成 `chanxiu_v<版本>.json` 时之文案真源（契约见发布站 yuezang-site 之 `schemas/release-v1.schema.json`）。改文案只改此档（勿手改生成之 json）。",
+  "product": {
+    "id": "chanxiu",
+    "name": "禅修",
+    "alternateName": "Chanxiu · 赛博禅修",
+    "tagline": "把《禅七仪规》拆成原子法仪单元，装配成可执行的作息闹钟，并让执行者始终有话可说。",
+    "url": "https://www.yuezangjing.com/chanxiu.html",
+    "description": "禅修是「赛博禅修」—— 把《禅七仪规》拆成原子法仪单元，装配成可执行的作息闹钟，并让执行者始终有话可说。\n\n它不播放冥想引导音，也不做打卡签到。它把一份可依行走的仪轨，逐条拆成最小可执行的单位；再依你所选之堂规，装配成一日的作息 —— 到点则鸣、修整则静、行住坐卧皆有分寸。仪轨之内，事事有着落；仪轨之外，有人接话。\n\n装在手机上的是它，在浏览器里打开的也是它，在桌面与鸿蒙 OS 上还是它：五端同一份 web 产物为壳，界面、数据与规则一致；各自安装，各自使用，数据各存本机，互不相通，亦不往来。",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": [
+      "Android 8+",
+      "iOS 15+",
+      "macOS 11+",
+      "Windows 10+",
+      "HarmonyOS 4+"
+    ],
+    "author": {
+      "name": "Shijinkui",
+      "email": "yuezangjing@163.com"
+    },
+    "license": "MIT",
+    "inLanguage": "zh-CN",
+    "keywords": [
+      "禅修",
+      "赛博禅修",
+      "禅七",
+      "禅七仪规",
+      "作息",
+      "闹钟",
+      "冥想",
+      "打坐",
+      "仪轨",
+      "离线"
+    ],
+    "featureList": [
+      "仪轨单元 —— 《禅七仪规》拆为 120 个原子法仪单元（堂规、动作、语录三事）",
+      "作息装配 —— 依所选堂规装配一日之作息：到点则鸣、修整则静",
+      "计时器 —— 仪轨之内事事有着落，行住坐卧皆有分寸",
+      "人物语录 —— 仪轨之外有人接话",
+      "五端同一份 —— Web（PWA）／桌面／Android／iOS／HarmonyOS，界面数据规则一致",
+      "数据本地 —— 全部数据存于设备本地（localStorage 与 IndexedDB），无账号、无云端",
+      "离线可用 —— 应用本体不向任何外部服务发起请求"
+    ]
+  },
+  "downloads": {
+    "official": {
+      "label": "发布页",
+      "url": "https://www.yuezangjing.com/chanxiu.html",
+      "note": "禅修之发布页（各端安装包与介绍）"
+    }
+  },
+  "canon": {
+    "name": "《禅七仪规》仪轨单元",
+    "summary": "禅修之内核 —— 把《禅七仪规》逐条拆为最小可执行之单位：每一单元含其所属堂规章节、可执行之动作，以及可选之语录。\n\n单元既成，则可依堂规装配为一日之作息；执行之时，按节次行去，事事有着落。",
+    "_units说明": "单元与章节之统计取自 `docs/units-audit.json`（仪轨单元之稽核档）"
+  },
+  "legal": {
+    "copyright": [
+      "本项目之软件代码采 MIT License 释出（条款全文见仓库之 LICENSE）。",
+      "《禅七仪规》原文之引用属可引用范围；虚云、一诚法语之段落需取得授权，或仅索引而不出全文。",
+      "本项目与「阅藏」为同一主体（Shijinkui），但为独立之工程、独立之许可声明。"
+    ],
+    "developerStatement": [
+      "禅修由 Shijinkui 业余时间开发，完全开源公益，非商业、无广告、无内购、无订阅。",
+      "数据本地 —— 全部数据存于使用者之设备本地（localStorage 与 IndexedDB），无账号、无云端；应用本体不向任何外部服务发起请求。",
+      "「语音转文字」使用浏览器之设备端识别，部分浏览器需要联网、Firefox 不支持，此时录音照常保存。",
+      "仅供学习研究参考，不构成宗教活动指导，亦不提供算命占卜、法会募捐等服务。"
+    ],
+    "license": {
+      "spdxId": "MIT",
+      "name": "MIT License",
+      "url": "https://github.com/dazangjing/cyber_chanxiu/blob/main/LICENSE"
+    },
+    "privacyPolicy": "https://www.yuezangjing.com/privacy.html"
+  },
+  "links": {
+    "officialWebsite": "https://www.yuezangjing.com/chanxiu.html",
+    "github": {
+      "label": "项目仓库（dazangjing/cyber_chanxiu）",
+      "url": "https://github.com/dazangjing/cyber_chanxiu"
+    },
+    "wechatOfficialAccount": {
+      "name": "阅藏经",
+      "note": "更新通告、读者群与纠错反馈（与阅藏同一公共号）"
+    },
+    "changelog": "https://github.com/dazangjing/cyber_chanxiu/blob/main/README.md",
+    "support": {
+      "email": "yuezangjing@163.com",
+      "note": "问题、建议与授权事宜，请邮件告知"
+    },
+    "additional": [
+      {
+        "label": "设计文档",
+        "url": "https://github.com/dazangjing/cyber_chanxiu/blob/main/chanxiu-app-design.md",
+        "note": "禅修 App 之设计文档"
+      },
+      {
+        "label": "许可与授权",
+        "url": "https://www.yuezangjing.com/copyright.html",
+        "note": "版权声明与许可全文"
+      }
+    ]
+  }
+}

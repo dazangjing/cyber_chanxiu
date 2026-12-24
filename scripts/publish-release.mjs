@@ -31,11 +31,9 @@
  *
  * 零依赖：只用 Node 内置模块。
  */
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { readdir, copyFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import dns from 'node:dns'
-import https from 'node:https'
 import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -231,144 +229,9 @@ shasum -a 256 -c chanxiu-web-${VERSION}.zip.sha256
 }
 
 // ── HTTP（走 https.request —— DNS 兜底）──────────────────────
-const API = 'https://api.github.com'
-const H = {
-  Accept: 'application/vnd.github+json',
-  'User-Agent': 'chanxiu-publish',
-  Authorization: `Bearer ${TOKEN}`,
-}
-
-/** uploads.github.com 与 api.github.com 之兜底 IP（系统 DNS 返 NXDOMAIN 时用之） */
-const FALLBACK_IPS = {
-  'uploads.github.com': ['20.205.243.161', '172.182.252.130'],
-  'api.github.com': ['140.82.116.5', '20.205.243.166'],
-}
-
-/**
- * 系统解析失败即改用兜底 IP（TLS 仍校验，故安全）
- *
- * ⚠ **Node 18+ 之 Happy Eyeballs**（autoSelectFamily）以
- * `lookup(host, { all: true }, cb)` 调用 —— 故回调**须返回地址数组**
- * （`[{ address, family }]`），返回单个字符串会报
- * 「Invalid IP address: undefined」（此坑已踩，勿复）。
- */
-function fallbackLookup(hostname, options, callback) {
-  const cb = typeof options === 'function' ? options : callback
-  const opts = typeof options === 'function' ? {} : options
-  const all = !!opts.all
-  const family = opts.family ?? 4
-  const ips = FALLBACK_IPS[hostname] ?? FALLBACK_IPS['uploads.github.com']
-  const attempt = (list, i) => {
-    if (i >= list.length) {
-      cb(new Error(`无可用 IP 之 ${hostname}`))
-      return
-    }
-    dns.lookup(list[i], family, (err, addr) => {
-      if (err) return attempt(list, i + 1)
-      if (all) cb(null, [{ address: addr, family }])
-      else cb(null, addr, family)
-    })
-  }
-  attempt(ips, 0)
-}
-
-/** 解析域名：系统优先，失败则兜底 IP */
-function resolvingLookup(hostname, opts, cb) {
-  dns.lookup(hostname, opts, (err, addr, fam) => {
-    if (!err) return cb(null, addr, fam)
-    fallbackLookup(hostname, opts, cb)
-  })
-}
-
-/**
- * 走 https.request 之 JSON 请求（api.github.com —— DNS 兜底）
- *
- * @param {string} method
- * @param {string} path  以 / 开头之路径
- * @param {object} body  JSON 负载（无则不传）
- */
-function apiRequest(method, path, body) {
-  return new Promise((resolvePromise, reject) => {
-    const payload = body == null ? null : Buffer.from(JSON.stringify(body), 'utf8')
-    const req = https.request(
-      {
-        hostname: 'api.github.com',
-        path,
-        method,
-        headers: {
-          ...H,
-          ...(payload ? { 'Content-Type': 'application/json', 'Content-Length': payload.length } : {}),
-        },
-        lookup: resolvingLookup,
-      },
-      (res) => {
-        const chunks = []
-        res.on('data', (c) => chunks.push(c))
-        res.on('end', () => {
-          const text = Buffer.concat(chunks).toString('utf8')
-          let json = null
-          try {
-            json = text ? JSON.parse(text) : null
-          } catch {
-            /* 非 JSON 之错误体 */
-          }
-          if (res.statusCode >= 200 && res.statusCode < 300) {
-            resolvePromise({ status: res.statusCode, body: json, text })
-          } else {
-            const err = new Error(
-              `${method} ${path} 失败（HTTP ${res.statusCode}）：${text.slice(0, 300)}`,
-            )
-            err.status = res.statusCode
-            err.body = json
-            reject(err)
-          }
-        })
-      },
-    )
-    req.on('error', reject)
-    if (payload) req.write(payload)
-    req.end()
-  })
-}
-
-/** 上传一资产至 uploads.github.com */
-function uploadAsset(releaseId, name, filePath) {
-  return new Promise((resolvePromise, reject) => {
-    const req = https.request(
-      {
-        hostname: 'uploads.github.com',
-        path: `/repos/${repo}/releases/${releaseId}/assets?name=${encodeURIComponent(name)}`,
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${TOKEN}`,
-          'Content-Type': 'application/octet-stream',
-          'Content-Length': statSync(filePath).size,
-          'User-Agent': 'chanxiu-publish',
-        },
-        lookup: resolvingLookup,
-      },
-      (res) => {
-        const chunks = []
-        res.on('data', (c) => chunks.push(c))
-        res.on('end', () => {
-          const body = Buffer.concat(chunks).toString('utf8')
-          if (res.statusCode === 201 || res.statusCode === 200) {
-            resolvePromise(JSON.parse(body))
-          } else {
-            reject(new Error(`上传 ${name} 失败（HTTP ${res.statusCode}）：${body.slice(0, 300)}`))
-          }
-        })
-      },
-    )
-    req.on('error', reject)
-    createReadStream(filePath).pipe(req)
-  })
-}
-
-/** 删除一资产（--force：同名者先删后传，故重发内容变更之资产） */
-async function deleteAsset(assetId) {
-  await apiRequest('DELETE', `/repos/${repo}/releases/assets/${assetId}`)
-}
+// ⚠ 此层已抽为共用模块 `scripts/github-api.mjs`（发布元数据之生成器亦用之，
+// 免 DNS 兜底之实现两处相左）—— 详见该档之注释。
+const { apiRequest, uploadAsset, deleteAsset } = await import('./github-api.mjs')
 
 /* ── 主流程 ──────────────────────────────────────────────────── */
 
@@ -390,7 +253,7 @@ if (dryRun) {
 // 查既有 Release（无则创建）
 let release = null
 try {
-  const found = await apiRequest('GET', `/repos/${repo}/releases/tags/${tag}`)
+  const found = await apiRequest(TOKEN, 'GET', `/repos/${repo}/releases/tags/${tag}`)
   release = found.body
 } catch (err) {
   if (err.status !== 404) throw err
@@ -398,7 +261,7 @@ try {
 
 if (!release) {
   console.log(`\n── 创建 Release ${tag} ──`)
-  const created = await apiRequest('POST', `/repos/${repo}/releases`, {
+  const created = await apiRequest(TOKEN, 'POST', `/repos/${repo}/releases`, {
     tag_name: tag,
     name: `禅修 ${tag}`,
     body: notes,
@@ -410,7 +273,7 @@ if (!release) {
 } else {
   console.log(`\n── Release ${tag} 已存在（id ${release.id}）──`)
   // 发行说明随素材而变，故每次皆刷新之
-  await apiRequest('PATCH', `/repos/${repo}/releases/${release.id}`, {
+  await apiRequest(TOKEN, 'PATCH', `/repos/${repo}/releases/${release.id}`, {
     name: `禅修 ${tag}`,
     body: notes,
   })
@@ -428,13 +291,51 @@ for (const name of assets) {
       continue
     }
     console.log(`  × 删除旧资产：${name}`)
-    await deleteAsset(old.id)
+    await deleteAsset(TOKEN, repo, old.id)
   }
   process.stdout.write(`  ↑ 上传 ${name} …`)
-  const asset = await uploadAsset(release.id, name, join(RELEASE_DIR, name))
+  const asset = await uploadAsset(TOKEN, repo, release.id, name, join(RELEASE_DIR, name))
   console.log(` 完成（${(asset.size / 1048576).toFixed(1)} MB，sha256:${(asset.digest || '').slice(7, 19)}…）`)
 }
 
 console.log(`\n✓ 发布完成：${release.html_url}`)
-console.log('  发布站之禅修页须重新同步方见新版本：')
-console.log('    cd ../yuezang-site && node sync-release.mjs')
+
+// ── 交付发布站（生成发布元数据 → 收录 → 生成发行说明）─────────────
+/**
+ * 发布站（dazangjing/yuezang-site）与本工程之接口**唯 release json**
+ * —— 故须生成 `chanxiu_v<版本>.json` 并交付之，站点据其生成发行说明。
+ *
+ * ⚠ **失败不阻断发布** —— release 已发布，站点可事后补跑。
+ */
+await deliverToSite()
+
+/**
+ * 生成发布元数据并交付发布站
+ */
+async function deliverToSite() {
+  const metaOut = join(RELEASE_DIR, `chanxiu_v${VERSION}.json`)
+  const siteDir = process.env.SUTRA_SITE_DIR || resolve(ROOT, '../yuezang-site')
+  const syncScript = join(siteDir, 'sync-release.mjs')
+  try {
+    execFileSync(process.execPath, [join(ROOT, 'scripts', 'release-meta.mjs'), '--version', VERSION, '--tag', tag, '--out', metaOut], {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    console.log(`  ✓ 发布元数据：${metaOut.replace(ROOT + '/', '')}`)
+    if (!existsSync(syncScript)) {
+      console.warn(`⚠ 找不到发布站同步脚本：${syncScript}\n` +
+        '  发布站为独立仓库 dazangjing/yuezang-site —— 请检出为兄弟目录，\n' +
+        '  或以环境变量 SUTRA_SITE_DIR 指向其检出位置。\n' +
+        `  事后手动补跑：node <site>/sync-release.mjs --meta ${metaOut}`)
+      return
+    }
+    execFileSync(process.execPath, [syncScript, '--meta', metaOut], {
+      cwd: siteDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    console.log('  ✓ 发布站已同步（发行说明已生成并推送）')
+  } catch (err) {
+    const out = `${err.stdout ?? ''}${err.stderr ?? ''}`.trim().split('\n').slice(0, 3).join('\n')
+    console.warn(`⚠ 发布站交付失败（${String(err.message || err).split('\n')[0]}）—— 发布本身已成，未阻断。\n${out}\n` +
+      `  事后手动补跑：node scripts/release-meta.mjs --version ${VERSION} --tag ${tag}\n` +
+      `    node <site>/sync-release.mjs --meta ${metaOut}`)
+  }
+}

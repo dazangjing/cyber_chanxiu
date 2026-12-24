@@ -9,7 +9,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --experimental-strip-types --test \"packages/*/test/*.test.ts\"",
+    "test": "node --experimental-strip-types --test \"packages/*/test/*.test.ts\" && node --test scripts/release-meta.test.mjs",
+    "test:meta": "node --test scripts/release-meta.test.mjs",
     "check": "node scripts/check.mjs",
     "serve": "node scripts/serve.mjs",
     "shots": "node scripts/shots.mjs",

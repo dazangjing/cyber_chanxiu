@@ -559,10 +559,37 @@ node scripts/publish-release.mjs    # 上传为 Release（tag 取 version 文件
 - ⚠ **`uploads.github.com` 在部分国内 DNS 下返 NXDOMAIN**（`api.github.com` 偶尔亦然）——
   脚本自带 **lookup 兜底**（系统解析失败即改用预置 IP，TLS 仍校验），故不依赖 hosts；
   **API 与上传皆走 `https.request`**，不走 `fetch`（后者无自定义 lookup 之途）。
-- 发布后须重跑发布站之同步，禅修页方见新版本：
+  该 HTTP 层已抽为共用模块 `scripts/github-api.mjs`（发布元数据之生成器亦用之，
+  免兜底之实现两处相左）。
+- 发布后**自动交付发布站**（`dazangjing/yuezang-site`）：生成
+  `chanxiu_v<版本>.json` → 交站点生成 Markdown／HTML 之发行说明。
+  失败不阻断发布，可事后手动补跑：
   ```bash
-  cd ../yuezang-site && node sync-release.mjs
+  node scripts/release-meta.mjs --version <版本>          # 出 release json
+  cd ../yuezang-site && node sync-release.mjs --meta ../cyber_chanxiu/release/chanxiu_v<版本>.json
   ```
+
+### 发布元数据（release json）—— 与发布站之接口
+
+**发布站与本工程之接口唯 release json 一档** —— 站点不反查本工程之内部资料，
+一切事实由该 json 陈述。
+
+```bash
+node scripts/release-meta.mjs            # 生成 release/chanxiu_v<版本>.json
+node scripts/release-meta.mjs --dry-run  # 只看摘要，不写档
+```
+
+- **契约**：`yuezang-site/schemas/release-v1.schema.json`
+  （JSON Schema 2020-12；字段名取业界标准：schema.org `SoftwareApplication`／
+  Apple App Store Connect／Google Play／SPDX 2.3／CycloneDX）；
+  ⚠ **增删字段须升契约之次版本号**（`1.x.0`）。
+- **文案真源**：`docs/release-meta.zh-CN.json`（改文案只改此档）。
+- **统计类数据自 `docs/units-audit.json` 实算** —— 仪轨单元数（120）、
+  章节数、语录条数；不预存、不抄录。
+- **所陈**：项目基本介绍、应用截图七帧、安装包（下载地址与 SHA-256，
+  取自 GitHub 资产之 `digest`）、下载渠道（GitHub／发布页）、
+  本次更新之清单（取 git 提交标题）、《禅七仪规》仪轨单元概要、
+  版权声明、开发者声明、官网／微信公共号／GitHub 等项目信息。
 
 ### 上架素材（logo、应用截图、描述）
 
