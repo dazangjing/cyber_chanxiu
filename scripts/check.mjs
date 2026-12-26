@@ -83,12 +83,18 @@ if (!s.ok) failed = true
   }
   const preloadPath = j(ROOT, 'apps/desktop/preload.js')
   const preload = rf(preloadPath, 'utf8')
-  const pm = /__CHANXIU_DESKTOP__\s*=\s*'([^']*)'/.exec(preload)
+  // 两种写法都要认：
+  //   旧 —— `window.__CHANXIU_DESKTOP__ = '0.1.1'`
+  //   新 —— `contextBridge.exposeInMainWorld('__CHANXIU_DESKTOP__', '0.1.1')`
+  const pm = /__CHANXIU_DESKTOP__['"]?\s*[,)]\s*'([^']*)'/.exec(preload)
+    ?? /__CHANXIU_DESKTOP__\s*=\s*'([^']*)'/.exec(preload)
   if (!pm) problems.push('apps/desktop/preload.js 没有版本标记')
   else if (pm[1] !== version) {
     wf(preloadPath, preload.replace(
-      /__CHANXIU_DESKTOP__\s*=\s*'[^']*'/,
-      `__CHANXIU_DESKTOP__ = '${version}'`))
+      /('__CHANXIU_DESKTOP__['"]?\s*[,)]\s*)'[^']*'/,
+      `$1'${version}'`).replace(
+      /(__CHANXIU_DESKTOP__\s*=\s*)'[^']*'/,
+      `$1'${version}'`))
   }
 
   // iOS：构建时由 build.sh 注入；源码里的默认值也跟着同步

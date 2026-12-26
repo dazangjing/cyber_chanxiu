@@ -8,7 +8,7 @@
  *   - 需求输入框：写一句话，自动排一版，再微调
  */
 import {
-  PLAN_PRESETS, clock, dayOfSlot, lengthLabel, planView,
+  PLAN_PRESETS, TEMPLE_PRESETS, clock, dayOfSlot, lengthLabel, planView,
   type PlanPreset, type PlanSkeleton,
 } from '../../../packages/ui/src/plan.ts'
 import { dailyView } from '../../../packages/ui/src/ritual.ts'
@@ -28,6 +28,8 @@ export interface PlanPageContext {
   editingSlotId: string | null
   /** 活动选择器当前分类 */
   pickerCategory: string
+  /** 选中的禅堂（禅七模式） */
+  templeId: string | null
 }
 
 export function renderPlan(ctx: PlanPageContext, esc: (s: string) => string): string {
@@ -42,6 +44,8 @@ export function renderPlan(ctx: PlanPageContext, esc: (s: string) => string): st
 
   const presetHint = PLAN_PRESETS.find((p) => p.key === ctx.preset)?.hint ?? ''
 
+  const isHome = ctx.preset === 'home'
+  const isZen7 = ctx.preset === 'convenient' || ctx.preset === 'intensive'
   const days = v.dayViews.map(
     (d) => `
       <div class="plan-day">
@@ -57,24 +61,18 @@ export function renderPlan(ctx: PlanPageContext, esc: (s: string) => string): st
 
   return `
     <div class="sec-title">禅修计划</div>
-    <div class="setup-note">固定模式的日程可直接套用；之后可逐段调整。写一句需求也能生成一版，再慢慢改。</div>
+    <div class="setup-note">固定模式的日程可直接套用；之后可逐段调整。禅七模式可先挑一座禅堂，作息照它的规矩排。</div>
 
     <div class="sec-sub">模式</div>
     <div class="plan-presets">${presets}</div>
     <div class="notecap">${esc(presetHint)}</div>
 
-    <div class="sec-sub">按需求自动排</div>
-    <div class="plan-request">
-      <input class="lib-search" id="plan-request" placeholder="如：每天三支，早六点开始，每支一小时，要坐禅和行香" value="${esc(ctx.request)}">
-      <button class="ghost" id="btn-plan-generate">自动排一版</button>
-    </div>
-    ${ctx.requestNote ? `<div class="notecap plan-note">${esc(ctx.requestNote)}</div>` : ''}
-
+    ${isZen7 ? renderTemples(ctx, esc) : ''}
+    ${isHome ? renderHomeMode(ctx, esc) : `
     <div class="sec-sub">一日作息（禅七模板）</div>
     <div class="plan-daily">
       <div class="pd-note">
-        依《禅七仪规》七「坐香时间表」：${esc(daily.name)}，${esc(daily.source)}。
-        共 ${daily.scentCount} 支香，合计 ${esc(daily.total)}。
+        禅七一日：共 ${daily.scentCount} 支香，合计 ${esc(daily.total)}。
       </div>
       <div class="pd-rows">
         ${daily.rows.map((r) => `
@@ -89,11 +87,67 @@ export function renderPlan(ctx: PlanPageContext, esc: (s: string) => string): st
     </div>
 
     <div class="sec-sub">日程</div>
-    ${days}
+    ${days}`}
     ${picker}
     <button class="primary" id="btn-plan-apply">按此计划开始</button>
     <div class="setup-note">改动即时生效；「按此计划开始」会用当前安排重建日程。</div>
   `
+}
+
+/**
+ * 禅七模式：国内十座禅堂，点一座即按它的作息铺满计划。
+ */
+function renderTemples(ctx: PlanPageContext, esc: (s: string) => string): string {
+  const cards = TEMPLE_PRESETS.map((t) => `
+    <button class="temple-card ${ctx.templeId === t.id ? 'on' : ''}" data-temple="${t.id}">
+      <span class="tc-name">${esc(t.name)}</span>
+      <span class="tc-place">${esc(t.place)}</span>
+      <span class="tc-meta">起香 ${esc(t.wake)} · ${t.slots.length} 支香</span>
+      <span class="tc-note">${esc(t.note)}</span>
+    </button>`).join('')
+
+  return `
+    <div class="sec-sub">选禅堂</div>
+    <div class="notecap">按传统禅七道场的作息铺一版，之后仍可逐段改</div>
+    <div class="temple-grid">${cards}</div>`
+}
+
+/**
+ * 居家模式：早 / 中 / 晚三张卡片 + 周期选择。
+ *
+ * 时间与长度直接用卡上的「提前 / 推后 / 加长 / 缩短」微调，
+ * 原子仪轨用「加仪轨」挑。
+ */
+function renderHomeMode(ctx: PlanPageContext, esc: (s: string) => string): string {
+  const labels = ['早', '中', '晚']
+  const day1 = ctx.skeleton.slots.filter((s) => s.id.startsWith('d1-'))
+  const cards = day1.map((s, i) => `
+    <div class="hslot-card">
+      <div class="hslot-head">
+        <span class="hslot-label">${labels[i] ?? ''}</span>
+        <input class="hslot-time-input" type="time" data-slot-time="${s.id}"
+          value="${esc(clock(s.start))}" aria-label="开始时间">
+      </div>
+      <div class="hslot-name">${esc(s.name)}</div>
+      <div class="hslot-len">${esc(lengthLabel(s.length))} · ${s.segments.length} 环节</div>
+      <div class="hslot-tools">
+        <button class="mini" data-slot-shorter="${s.id}">−5 分</button>
+        <button class="mini" data-slot-longer="${s.id}">+5 分</button>
+        <button class="mini wide" data-slot-pick="${s.id}">加仪轨</button>
+      </div>
+    </div>`).join('')
+  const cycles = [1, 3, 7].map((n) => `
+    <button class="cycle-chip ${ctx.skeleton.days === n ? 'on' : ''}" data-cycle="${n}">
+      ${n} 天
+    </button>`).join('')
+
+  return `
+    <div class="sec-sub">居家作息</div>
+    <div class="cycle-row">
+      <span class="cycle-label">周期</span>
+      ${cycles}
+    </div>
+    <div class="home-slot-cards">${cards}</div>`
 }
 
 function renderSlot(
@@ -124,10 +178,8 @@ function renderSlot(
       <div class="plan-acts">${acts}</div>
       <div class="plan-slot-tools">
         <button class="mini" data-slot-pick="${s.id}">加活动</button>
-        <button class="mini" data-slot-earlier="${s.id}">提前</button>
-        <button class="mini" data-slot-later="${s.id}">推后</button>
-        <button class="mini" data-slot-longer="${s.id}">加长</button>
         <button class="mini" data-slot-shorter="${s.id}">缩短</button>
+        <button class="mini" data-slot-longer="${s.id}">加长</button>
         <button class="mini" data-slot-del="${s.id}">删时段</button>
       </div>
     </div>`

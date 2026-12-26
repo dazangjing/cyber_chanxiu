@@ -124,20 +124,22 @@ function playUnitStart(ctx: SessionDriverContext, ev: SessionPlan['events'][numb
   }
 }
 
-/** 紧急停止：长按触发 */
+/** 停止当前坐香（点圆环触发，可再点圆环继续） */
 export function emergencyStop(ctx: SessionDriverContext): void {
   ctx.hardMute()
   if (ctx.session) {
-    ctx.setSession(interrupt(ctx.session, 'L3', '长按停止', Date.now()))
+    const now = Date.now()
+    const stopped = interrupt(ctx.session, 'L3', '点击圆环停止', now)
+    ctx.setSession(stopped)
   }
   ctx.setStopped(true)
   ctx.hideAlarm()
-  ctx.showStopLayer()
-  // 停了就不再需要常亮
+  // 停了就不再需要常亮；圆环回到浅色，点一下继续
   ctx.releaseWakeLock()
+  ctx.render()
 }
 
-/** 紧急恢复 */
+/** 恢复当前坐香（再点一次圆环） */
 export function emergencyResume(ctx: SessionDriverContext): void {
   ctx.setStopped(false)
   ctx.hideStopLayer()

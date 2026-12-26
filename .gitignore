@@ -34,6 +34,12 @@ apps/harmony/entry/build/
 apps/harmony/entry/src/main/resources/rawfile/web/
 apps/harmony/.codegenie/
 apps/harmony/.idea/
+#   · hvigor/ —— DevEco 之构建配置缓存
+#   · local.properties —— 本机路径（SDK 位置），文件头已注明不可入库
+#   · .icon-backup/ —— 换图标前的旧稿（备份，非交付物）
+apps/harmony/hvigor/
+apps/harmony/local.properties
+apps/harmony/.icon-backup/
 
 # iOS（Xcode）
 apps/ios/build/

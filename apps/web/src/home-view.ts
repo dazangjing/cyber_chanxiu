@@ -12,8 +12,6 @@
 import {
   archiveView, nowView,
 } from '../../../packages/ui/src/screens.ts'
-import { historyRows } from '../../../packages/ui/src/history.js'
-import { SCRIPTURES, TEACHINGS } from '../../../packages/core/src/index.ts'
 import type {
   HistoryEntry, RitualUnit, Session, SessionPlan, ZenNote,
 } from '../../../packages/core/src/index.ts'
@@ -37,39 +35,49 @@ export interface HomeContext {
   categoryNames: Record<string, string>
 }
 
-/** 参考资料栏取多少条仪轨 */
-const RITUAL_SHOWN = 5
-/** 参考资料栏取多少条典籍（其余去「读开示」里看） */
-const SCRIPTURE_SHOWN = 5
-/** 历史栏取多少条 */
-const HISTORY_SHOWN = 4
-/** 心得摘录最多几个字 */
-const GIST_LEN = 42
+/** 会话已进行的时长（扣除暂停/停止的时间），秒 */
+export function elapsedSeconds(session: Session, now: number): number {
+  let paused = 0
+  for (const it of session.interruptions) {
+    const until = it.resumedAt ?? now
+    paused += Math.max(0, until - it.at)
+  }
+  return Math.max(0, Math.floor((now - session.startedAt - paused) / 1000))
+}
+
+/** mm:ss 计时文案 */
+export function clockText(session: Session, now: number): string {
+  const total = elapsedSeconds(session, now)
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  return `${m}:${String(s).padStart(2, '0')}`
+}
+
+function clockOf(session: Session, now: number): string {
+  return clockText(session, now)
+}
 
 export function renderHome(ctx: HomeContext, esc: (s: string) => string): string {
   return `
     ${sessionBlock(ctx, esc)}
-    ${referenceBlock(ctx, esc)}
-    ${historyNotesBlock(ctx, esc)}
+    ${flowBlock(ctx, esc)}
   `
 }
 
 /**
- * 第一栏：当前进行中的日程
+ * 第一栏：正在进行的这一场
  *
  * 正在跑就显示进度与计时；还没开始就显示日程概况与「开始」——
  * 首次打开的人不必先答三道题才能坐禅。
  */
 function sessionBlock(ctx: HomeContext, esc: (s: string) => string): string {
-  const head = `
-    <div class="sec-sub">当前进行中的日程</div>`
-
   // 没有日程：连日程都还没编排
   if (!ctx.plan) {
     return `
-      ${head}
-      <div class="empty small">还没有日程。先按默认编排一份，之后随时能改。</div>
-      <button class="primary" id="btn-begin">开始</button>`
+      <div class="home-status">
+        <div class="empty small">还没有日程。先按默认编排一份，之后随时能改。</div>
+        <button class="primary" id="btn-begin">开始</button>
+      </div>`
   }
 
   const days = ctx.plan.days
@@ -79,28 +87,15 @@ function sessionBlock(ctx: HomeContext, esc: (s: string) => string): string {
   // 没有会话 = 还没开始坐
   if (!ctx.session) {
     return `
-      ${head}
-      <div class="home-plan-line">
-        <span class="hpl-title">${esc(label)}</span>
-        <span class="hpl-sub">${esc(ctx.plan.profileName ?? '禅修日程')} · 点「开始」即入座</span>
-      </div>
-      <div class="home-start-row">
-        <button class="primary" id="btn-begin">开始</button>
-        <button class="ghost plain" id="btn-plan">调整日程</button>
-      </div>`
-  }
-
-  // 停过了就不是「进行中」——如实说，别让香轮停在 0% 装作还在跑
-  if (ctx.stopped) {
-    return `
-      ${head}
-      <div class="home-plan-line">
-        <span class="hpl-title">${esc(label)}</span>
-        <span class="hpl-sub">这一回已停止。歇够了，再点「开始」重新入座。</span>
-      </div>
-      <div class="home-start-row">
-        <button class="primary" id="btn-begin">重新开始</button>
-        <button class="ghost plain" id="btn-plan">调整日程</button>
+      <div class="home-status">
+        <div class="home-plan-line">
+          <span class="hpl-title">${esc(label)}</span>
+          <span class="hpl-sub">${esc(ctx.plan.profileName ?? '禅修日程')} · 点「开始」即入座</span>
+        </div>
+        <div class="home-start-row">
+          <button class="primary" id="btn-begin">开始</button>
+          <button class="ghost plain" id="btn-plan">调整日程</button>
+        </div>
       </div>`
   }
 
@@ -109,108 +104,116 @@ function sessionBlock(ctx: HomeContext, esc: (s: string) => string): string {
   // 香轮：本支香的进度环，一息一涨落（见 docs/design/ui-redesign.md）
   const pct = Math.round(v.progress * 100)
   return `
-    ${head}
     <div class="home-status">
       <div class="hs-head">
         <span class="hs-scent ${v.scentClass}">${esc(v.scent)}</span>
-        <span class="hs-phase">${esc(v.phaseLabel)}</span>
         <span class="hs-count">第 ${v.index}／${v.total} 支</span>
         <span class="hs-day">${esc(label)}</span>
       </div>
-      <div class="home-dial">
-        <div class="dial-ring" style="--p:${pct}">
+      <div class="home-dial" id="home-dial" role="button" aria-label="${ctx.stopped ? '点击圆环继续' : '点击圆环停止'}">
+        <div class="dial-ring ${ctx.stopped ? 'is-paused' : ''}" style="--p:${pct}">
           <div class="dial-inner">
             <span class="dial-time">${pct}<span class="dial-pct">%</span></span>
-            <span class="dial-label">本支香已过</span>
+            <span class="dial-label">${ctx.stopped ? '已停' : '本支香已过'}</span>
           </div>
         </div>
       </div>
-      <div class="hs-unit">${esc(v.unitName)}</div>
+      <div class="dial-hint">${ctx.stopped ? '点击圆环继续' : '点击圆环停止'}</div>
+      <div class="hs-unit-row">
+        <button class="icon-btn" id="btn-speak-unit" data-name="${esc(v.unitName)}"
+          aria-label="念一声">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M4 9v6h3.5L13 19V5L7.5 9H4Z" fill="currentColor" />
+            <path d="M16 8.6a4.6 4.6 0 0 1 0 6.8M18.4 6a8 8 0 0 1 0 12"
+              fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+        <span class="hs-unit">${esc(v.unitName)}</span>
+      </div>
       <div class="home-stats">
-        <div class="stat"><div class="n">${a.minutes}</div><div class="l">分钟</div></div>
+        <div class="stat"><div class="n" id="live-clock">${clockOf(ctx.session, Date.now())}</div><div class="l">分:秒</div></div>
         <div class="stat"><div class="n">${a.sitMinutes}</div><div class="l">静坐</div></div>
         <div class="stat"><div class="n">${a.walkMinutes}</div><div class="l">行香</div></div>
         <div class="stat"><div class="n">${a.bells}</div><div class="l">磬钟</div></div>
       </div>
-    </div>
-    <button class="ghost plain" id="btn-plan">调整日程</button>`
-}
-
-/** 第二栏：参考资料（仪轨 + 典籍） */
-function referenceBlock(ctx: HomeContext, esc: (s: string) => string): string {
-  const items = ctx.units.slice(0, RITUAL_SHOWN)
-  const rituals = items.length
-    ? items
-        .map(
-          (u) => `<div class="home-ritual">
-            <span class="hr-name">${esc(u.name)}</span>
-            <span class="hr-cat">${esc(ctx.categoryNames[u.category] ?? u.category)}</span>
-            <span class="hr-chapter">${esc(u.chapter)}</span>
-          </div>`,
-        )
-        .join('')
-    : '<div class="empty small">单元库为空</div>'
-
-  // 典籍只留卷次与总名：摘要太长会把这一栏撑成一篇文章，
-  // 而「参考资料」该是随手一翻，不是通读。
-  // （总名多半相同——如「禅七仪规」——真正区分的是卷次，所以卷次在前。）
-  // 总名相同的（如「法语」有几部）只留第一次，后面不再重复总名。
-  const scriptures = SCRIPTURES.slice(0, SCRIPTURE_SHOWN).map(
-    (s) => `<div class="home-scripture">
-      <span class="hsr-chapter">${esc(s.chapter)}</span>
-      <span class="hsr-title">${esc(s.title)}</span>
-    </div>`,
-  ).join('')
-
-  return `
-    <div class="sec-sub">参考资料</div>
-    <div class="home-reference">
-      <div class="home-rituals">${rituals}</div>
-      <div class="home-scriptures">${scriptures}</div>
-    </div>
-    <div class="home-ref-links">
-      <button class="ghost plain" id="btn-go-library">浏览全部仪轨</button>
-      <button class="ghost plain" id="btn-go-teaching">读开示（${TEACHINGS.length} 条法语）</button>
+      <div class="home-actions">
+        <button class="hs-plan" id="btn-plan">调整日程</button>
+        <button class="hs-plan danger" id="btn-end">立即结束</button>
+        <button class="hs-plan" id="btn-summary">记录总结</button>
+      </div>
     </div>`
 }
 
-/** 第三栏：历史日程的心得 */
-function historyNotesBlock(ctx: HomeContext, esc: (s: string) => string): string {
-  const rows = historyRows(ctx.history).slice(0, HISTORY_SHOWN)
-  const block = rows.length
-    ? rows
-        .map((r) => {
-          const gist = noteGist(ctx.notes[r.id])
-          return `<div class="hrow" data-hid="${esc(r.id)}">
-            <span class="hd">${esc(r.date)}</span>
-            <span class="ht">${esc(r.time)}</span>
-            <span class="hm">${r.minutes} 分</span>
-            <span class="hs">${esc(r.units)} 单元</span>
-            <span class="hg">${esc(r.grade)}</span>
-          </div>
-          ${gist ? `<div class="hrow-gist">${esc(gist)}</div>` : ''}`
-        })
-        .join('')
-    : '<div class="empty small">尚无记录。坐完一次，这里会留下你的心得。</div>'
-  return `
-    <div class="sec-sub">历史日程的心得</div>
-    <div class="home-history">${block}</div>
-    <button class="ghost plain" id="btn-go-history">查看全部历史</button>`
-}
-
 /**
- * 取一条心得的摘录。
+ * 第二栏：今天的仪轨流程
  *
- * 手记里有四类文字（感受 / 困惑 / 问题 / 体验），取最靠前的一段；
- * 没有手记就返回空——历史本身仍然列出来。
+ * 分为「进行中」（当前 + 未完成）与「已完成」两段；点一行展开解释。
  */
-function noteGist(note: ZenNote | undefined): string {
-  if (!note) return ''
-  const t = note.texts
-  const first = t.feelings || t.questions || t.confusion || t.experience || ''
-  if (!first) return ''
-  const one = first.replace(/\s+/g, ' ').trim()
-  return one.length > GIST_LEN ? `${one.slice(0, GIST_LEN)}…` : one
+function flowBlock(ctx: HomeContext, esc: (s: string) => string): string {
+  const now = Date.now()
+  const all = ctx.plan
+    ? ctx.plan.events.filter((e) => e.dayIndex === ctx.dayIndex)
+    : []
+
+  const renderRow = (ev: (typeof all)[number], i: number, current: boolean, done: boolean): string => {
+    const u = ev.unit
+    const when = new Date(ev.start)
+    const hh = String(when.getHours()).padStart(2, '0')
+    const mm = String(when.getMinutes()).padStart(2, '0')
+    const steps = (u.steps ?? [])
+      .slice(0, 8)
+      .map((st) => `<div class="rf-step">${esc(st.text)}</div>`)
+      .join('')
+    const why = u.why
+      ? `<div class="rf-why"><span class="rf-k">为何</span>${esc(u.why.why)}</div>
+         <div class="rf-why"><span class="rf-k">要达到</span>${esc(u.why.effect)}</div>`
+      : ''
+    const open = ctx.openFlows.has(i)
+    const detail = (u.gist || why || steps)
+      ? `<div class="rf-detail" id="rf-d-${i}" ${open ? '' : 'hidden'}>
+           ${u.gist ? `<div class="rf-gist">${esc(u.gist)}</div>` : ''}
+           ${why}
+           ${steps ? `<div class="rf-steps">${steps}</div>` : ''}
+         </div>`
+      : ''
+    return `
+      <div class="rf-row ${current ? 'is-current' : ''} ${done ? 'is-done' : ''}" data-rf="${i}" role="button" aria-expanded="${open ? 'true' : 'false'}">
+        <span class="rf-time">${hh}:${mm}</span>
+        <span class="rf-name">${esc(u.name)}</span>
+        <span class="rf-dur">${Math.max(1, Math.round(ev.duration / 60))} 分</span>
+        <button class="rf-play" data-rf-play="${i}" data-name="${esc(u.name)}"
+          aria-label="念一声">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path d="M4 9v6h3.5L13 19V5L7.5 9H4Z" fill="currentColor" />
+            <path d="M16 8.6a4.6 4.6 0 0 1 0 6.8M18.4 6a8 8 0 0 1 0 12"
+              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+        <span class="rf-caret">⌄</span>
+      </div>
+      ${detail}`
+  }
+
+  const ongoingRows = all
+    .map((ev, i) => ({ ev, i }))
+    .filter((x) => x.ev.end > now)
+    .map((x, order) => renderRow(x.ev, x.i, order === 0, false))
+    .join('')
+  const doneRows = all
+    .map((ev, i) => ({ ev, i }))
+    .filter((x) => x.ev.end <= now)
+    .map((x) => renderRow(x.ev, x.i, false, true))
+    .join('')
+
+  const ongoing = ongoingRows || '<div class="empty small">今天的仪轨已走完。</div>'
+  const done = doneRows ? `<div class="home-card-title flow-done-title">已完成</div>${doneRows}` : ''
+
+  return `
+    <div class="home-status home-flow">
+      <div class="home-card-title">进行中</div>
+      ${ongoing}
+      ${done}
+    </div>`
 }
 
 /** 首页的上下文 */
@@ -227,18 +230,44 @@ export interface HomeBindContext {
   openPlan: () => void
   /** 开始入座（无日程时先按默认编排一份） */
   begin: () => void
+  /** 点圆环：进行中则停止，已停则继续 */
+  toggleRun: () => void
+  /** 立即结束这一回 */
+  endNow: () => void
+  /** 打开记录总结（录音 + 文字） */
+  openSummary: () => void
+  /** 展开/收起某一条仪轨说明 */
+  toggleFlow: (index: number) => void
+  /** 已展开的仪轨行 */
+  openFlows: Set<number>
+  /** 念一声（本地语音） */
+  speak: (text: string) => void
 }
 
 /** 首页的交互（开始、跳转按钮、历史行） */
 export function bindHome(ctx: HomeBindContext): void {
   ctx.$('btn-begin')?.addEventListener('click', () => ctx.begin())
+  ctx.$('btn-end')?.addEventListener('click', () => ctx.endNow())
+  ctx.$('btn-summary')?.addEventListener('click', () => ctx.openSummary())
+  ctx.$('home-dial')?.addEventListener('click', () => ctx.toggleRun())
   ctx.$('btn-plan')?.addEventListener('click', () => ctx.openPlan())
   ctx.$('btn-go-history')?.addEventListener('click', () => ctx.goTab('archive'))
   ctx.$('btn-go-library')?.addEventListener('click', () => ctx.goTab('library'))
   ctx.$('btn-go-teaching')?.addEventListener('click', () => ctx.goTab('teaching'))
-  ctx.view.querySelectorAll('[data-hid]').forEach((el) => {
+  ctx.$('btn-speak-unit')?.addEventListener('click', (e) => {
+    const name = (e.currentTarget as HTMLElement).dataset.name ?? ''
+    if (name) ctx.speak(name)
+  })
+  ctx.view.querySelectorAll('[data-rf-play]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation()
+      const name = (el as HTMLElement).dataset.name ?? ''
+      if (name) ctx.speak(name)
+    })
+  })
+  ctx.view.querySelectorAll('.rf-row').forEach((el) => {
     el.addEventListener('click', () => {
-      ctx.openHistory((el as HTMLElement).dataset.hid ?? '')
+      ctx.toggleFlow(Number((el as HTMLElement).dataset.rf ?? '0'))
     })
   })
 }

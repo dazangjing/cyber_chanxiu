@@ -7,7 +7,7 @@ import type {
   Session, SessionPlan, TempleProfile, HistoryEntry, StorageAdapter,
   ZenNote, ReviewStore,
 } from '../../../packages/core/src/index.ts'
-import { REVIEW_KEY, REVIEW_DONE_KEY } from '../../../packages/core/src/index.ts'
+import { REVIEW_KEY, REVIEW_DONE_KEY, getUnit } from '../../../packages/core/src/index.ts'
 
 const KEY_PLAN = 'chanxiu.plan'
 const KEY_SESSION = 'chanxiu.session'
@@ -39,6 +39,16 @@ export interface Settings {
   llmApiKey: string
   /** 模型名 */
   llmModel: string
+  /** 仪轨开始时是否出声 */
+  voice: boolean
+  /** 语速（0.6–1.4） */
+  voiceRate: number
+  /** 音色：空 = 系统语音；否则是 OpenAI TTS 音色名 */
+  voiceName: string
+  /** TTS 模型（OpenAI 兼容服务用） */
+  voiceModel: string
+  /** 播报引擎：本地离线 / 系统语音 / OpenAI 兼容远程 */
+  voiceEngine: 'local' | 'system' | 'openai'
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -55,6 +65,11 @@ export const DEFAULT_SETTINGS: Settings = {
   llmBaseUrl: '',
   llmApiKey: '',
   llmModel: '',
+  voice: true,
+  voiceRate: 0.85,
+  voiceName: 'nova',
+  voiceModel: 'tts-1',
+  voiceEngine: 'local',
 }
 
 function safeGet(key: string): string | null {
@@ -91,7 +106,14 @@ export function loadPlan(): SessionPlan | null {
   const raw = safeGet(KEY_PLAN)
   if (!raw) return null
   try {
-    return JSON.parse(raw) as SessionPlan
+    const plan = JSON.parse(raw) as SessionPlan
+    // 单元的解释文字随版本更新；用当前内置单元覆盖旧存档里的副本，
+    // 否则改过的说明要等重新排一次日程才生效。
+    for (const ev of plan.events) {
+      const fresh = getUnit(ev.unit.id)
+      if (fresh) ev.unit = fresh
+    }
+    return plan
   } catch {
     return null
   }
@@ -113,6 +135,11 @@ export function loadSession(): Session | null {
 
 export function saveSession(s: Session): void {
   safeSet(KEY_SESSION, JSON.stringify(s))
+}
+
+/** 结束这一回：清掉落盘的会话，首页回到未开始状态 */
+export function clearSession(): void {
+  try { localStorage.removeItem(KEY_SESSION) } catch { /* 存储不可用时忽略 */ }
 }
 
 export function loadProfileId(): string | null {

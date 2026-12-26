@@ -282,36 +282,43 @@ export function renderNotePanel(ctx: NoteContext): string {
       </div>`
     : ''
 
-  return `
-    <div class="notepanel">
-      <div class="report-head">
-        <span class="report-title">${isEditing ? '改一改' : '记一笔'}</span>
-        <span class="report-note">本次禅修的记录</span>
-      </div>
-      ${targetLine}
-      ${notice.message ? `<div class="notecap">${esc(notice.message)}</div>` : ''}
-      ${fields
+  const fieldsHtml = fields
+    .map(
+      (f) => `<div class="nf">
+        <div class="nf-label">${esc(f.label)}</div>
+        <textarea class="nf-input" data-field="${f.key}" rows="3"
+          placeholder="${esc(f.placeholder)}">${esc(f.value)}</textarea>
+      </div>`,
+    )
+    .join('')
+
+  const ratingHtml = `<div class="rating">
+      ${ratings
         .map(
-          (f) => `<div class="nf">
-            <div class="nf-label">${esc(f.label)}</div>
-            <textarea class="nf-input" data-field="${f.key}" rows="2"
-              placeholder="${esc(f.placeholder)}">${esc(f.value)}</textarea>
-          </div>`,
+          (r) => `<button class="ropt ${r.selected ? 'on' : ''}" data-rating="${r.value}">
+            ${r.value}<span class="rlab">${esc(r.label.replace(/^[一二三四五]\s*/, ''))}</span>
+          </button>`,
         )
         .join('')}
-      <div class="nf">
-        <div class="nf-label">自评</div>
-        <div class="rating">
-          ${ratings
-            .map(
-              (r) => `<button class="ropt ${r.selected ? 'on' : ''}" data-rating="${r.value}">
-                ${r.value}<span class="rlab">${esc(r.label.replace(/^[一二三四五]\s*/, ''))}</span>
-              </button>`,
-            )
-            .join('')}
-        </div>
+    </div>`
+
+  return `
+    <div class="notepanel">
+      ${targetLine}
+      ${notice.message ? `<div class="notecap">${esc(notice.message)}</div>` : ''}
+      <div class="ncard">
+        <div class="ncard-title">录音</div>
+        ${notice.canRecord ? recordBlock : `<div class="notecap">此类设备不能录音，可直接写笔记。</div>`}
       </div>
-      ${recordBlock}
+      <div class="ncard">
+        <div class="ncard-title">自评</div>
+        <div class="notecap">这一回，用得上几分力</div>
+        ${ratingHtml}
+      </div>
+      <div class="ncard">
+        <div class="ncard-title">笔记</div>
+        ${fieldsHtml}
+      </div>
       <div class="notepanel-actions">
         <button class="ghost" id="btn-note-save" ${canSave(n) ? '' : 'disabled'}>保存</button>
         <button class="ghost" id="btn-note-cancel">取消</button>

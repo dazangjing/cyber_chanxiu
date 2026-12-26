@@ -1307,6 +1307,84 @@ await check('跨端一致：各端闹钟桥都真的注册了', async () => {
   return '三端都注册'
 })
 
+await check('跨端一致：各端语音桥（chanxiuTts）齐备', async () => {
+  // 「仪轨开始时念一声它的名字」是核心体验，而 WebView/ArkWeb 里的
+  // speechSynthesis 多半没音色（念了没声）—— 故各端原生壳皆须实现
+  // **同一签名**的 TTS 桥（speak(text, rate, chant) + stop()）。
+  // 缺一端，那一端就「哑」了——功能不一致，且不易察觉。
+  const web = await readFile(join(ROOT, 'apps/web/src/native-tts.ts'), 'utf8')
+  assert(web.includes('chanxiuTts'), '页面侧不认 chanxiuTts')
+  // iOS 形态：window.webkit.messageHandlers（iOS 上原生桥会失灵）
+  assert(web.includes('webkit?.messageHandlers'),
+    '语音桥不认 window.webkit.messageHandlers 形态（iOS 上会失灵）')
+
+  const android = await readFile(
+    join(ROOT, 'apps/android/app/src/main/java/com/chanxiu/app/MainActivity.java'), 'utf8')
+  assert(android.includes('"chanxiuTts"'), 'Android 没有注册语音桥')
+  const androidTts = await readFile(
+    join(ROOT, 'apps/android/app/src/main/java/com/chanxiu/app/TtsBridge.java'), 'utf8')
+  assert(androidTts.includes('public void speak(String text'), 'Android 语音桥签名不对')
+  assert(androidTts.includes('public void stop()'), 'Android 语音桥缺 stop')
+
+  const ios = await readFile(join(ROOT, 'apps/ios/Chanxiu/Chanxiu/ViewController.swift'), 'utf8')
+  assert(ios.includes('TtsBridge.name'), 'iOS 没有注册语音桥')
+  const iosTts = await readFile(join(ROOT, 'apps/ios/Chanxiu/Chanxiu/TtsBridge.swift'), 'utf8')
+  assert(iosTts.includes('func speak(_ text: String, rate: Double, chant: Bool)'),
+    'iOS 语音桥签名不对')
+
+  const harmony = await readFile(
+    join(ROOT, 'apps/harmony/entry/src/main/ets/pages/Index.ets'), 'utf8')
+  assert(harmony.includes("'chanxiuTts'"), '鸿蒙没有注册语音桥')
+
+  const desktop = await readFile(join(ROOT, 'apps/desktop/preload.js'), 'utf8')
+  assert(desktop.includes('chanxiuTts'), '桌面端没有暴露语音桥')
+  return '安卓 / iOS / 鸿蒙 / 桌面 四端齐备'
+})
+
+await check('跨端一致：念诵节奏（语速 ×0.85、句读留白）四端同参', async () => {
+  // 各端原生壳各自实现念诵节奏，若参数各写一份，改一处就散——
+  // 于是「各端念法不一」。故此处逐一核对同一组数值。
+  const CHANT = '0.85'
+  const android = await readFile(
+    join(ROOT, 'apps/android/app/src/main/java/com/chanxiu/app/TtsBridge.java'), 'utf8')
+  assert(android.includes(`CHANT_RATE = ${CHANT}f`), `Android 的唱诵语速系数不是 ${CHANT}`)
+  assert(android.includes('replace("，", "，，")'), 'Android 的句读留白规则缺失')
+
+  const ios = await readFile(join(ROOT, 'apps/ios/Chanxiu/Chanxiu/TtsBridge.swift'), 'utf8')
+  assert(ios.includes(`chantRate = ${CHANT}`), `iOS 的唱诵语速系数不是 ${CHANT}`)
+  assert(ios.includes('chantPitch = 0.85'), 'iOS 的唱诵音高不是 0.85')
+  assert(ios.includes('case "，"'), 'iOS 的句读留白规则缺失')
+
+  const harmony = await readFile(
+    join(ROOT, 'apps/harmony/entry/src/main/ets/pages/Index.ets'), 'utf8')
+  assert(harmony.includes('rate * 0.85'), '鸿蒙的唱诵语速系数不是 0.85')
+  assert(harmony.includes('pitch = chant ? 0.85 : 1'), '鸿蒙的唱诵音高不是 0.85')
+
+  const desktop = await readFile(join(ROOT, 'apps/desktop/preload.js'), 'utf8')
+  assert(desktop.includes(`CHANT_RATE = ${CHANT}`), `桌面的唱诵语速系数不是 ${CHANT}`)
+  assert(desktop.includes('.replace(/，/g, '), '桌面的句读留白规则缺失')
+  return '语速 ×0.85 / 句读留白 —— 四端同参'
+})
+
+await check('跨端一致：声音设置字段（voice 等五项）各端同源', async () => {
+  // 五端载同一份 web 产物，故设置字段天然同源；此处守的是「字段别被改散」——
+  // 五项字段散落两处（类型与默认值）时，改一处就只对一半。
+  const domain = await readFile(join(ROOT, 'apps/web/src/settings-domain.ts'), 'utf8')
+  for (const f of ['voice:', 'voiceRate:', 'voiceName:', 'voiceModel:', 'voiceEngine:']) {
+    assert(domain.includes(f), `settings-domain 缺字段 ${f}`)
+  }
+  const store = await readFile(join(ROOT, 'apps/web/src/store.ts'), 'utf8')
+  for (const f of ['voice', 'voiceRate', 'voiceName', 'voiceModel', 'voiceEngine']) {
+    assert(store.includes(f), `store 的 Settings 类型缺字段 ${f}`)
+  }
+  // 引擎三档
+  const voice = await readFile(join(ROOT, 'apps/web/src/voice.ts'), 'utf8')
+  for (const e of ['local', 'system', 'openai']) {
+    assert(voice.includes(`'${e}'`), `声音页缺引擎 ${e}`)
+  }
+  return 'voice / voiceRate / voiceName / voiceModel / voiceEngine —— 五项'
+})
+
 
 await check('版本号：version 文件是唯一真源，各处一致', async () => {
   const version = (await readFile(join(ROOT, 'version'), 'utf8')).trim()
@@ -1321,7 +1399,9 @@ await check('版本号：version 文件是唯一真源，各处一致', async ()
     await readFile(join(ROOT, 'apps/desktop/package.json'), 'utf8'))
   assert(desk.version === version, `apps/desktop/package.json 是 ${desk.version}`)
   const preload = await readFile(join(ROOT, 'apps/desktop/preload.js'), 'utf8')
-  const pm = /__CHANXIU_DESKTOP__\s*=\s*'([^']*)'/.exec(preload)
+  // 桌面端现在经 contextBridge 暴露（故须认两种写法）
+  const pm = /__CHANXIU_DESKTOP__['"]?\s*[,)]\s*'([^']*)'/.exec(preload)
+    ?? /__CHANXIU_DESKTOP__\s*=\s*'([^']*)'/.exec(preload)
   assert(pm && pm[1] === version, `preload.js 版本标记是 ${pm ? pm[1] : '（无）'}`)
 
   // iOS：构建时注入，但源码里也不能写死旧值
@@ -1602,16 +1682,21 @@ await check('首次打开直接进首页，不设门槛', async () => {
   return '直接进首页 + 设置里可改'
 })
 
-await check('首页三栏齐备', async () => {
-  // 用户要求的首页结构：当前进行中的日程 / 参考资料 / 历史日程的心得
-  const home = await readFile(join(ROOT, 'apps/web/src/home-view.ts'), 'utf8')
-  for (const sec of ['当前进行中的日程', '参考资料', '历史日程的心得']) {
-    assert(home.includes(sec), `首页缺「${sec}」栏`)
-  }
+await check('首页：状态区 + 仪轨清单（进行中／已完成两段）', async () => {
+  // 2026-12-25 首页改版：香轮与四格统计收进状态区，
+  // 仪轨清单并入首页并分「进行中」「已完成」两段（旧的「参考资料／历史心得」
+  // 两栏移入「更多」菜单——仪轨与历史各有其页，不必再挤在首页）。
+ const home = await readFile(join(ROOT, 'apps/web/src/home-view.ts'), 'utf8')
   assert(home.includes('id="btn-plan"'), '首页缺调整日程入口')
   assert(home.includes('id="btn-begin"'), '首页缺开始入口')
-  // 心得栏要挂上手记
-  assert(home.includes('noteGist'), '历史栏没有带出心得摘录')
+  // 两段清单
+  assert(home.includes('>进行中<') || home.includes('">进行中</div>'),
+    '首页的仪轨清单缺「进行中」段')
+  assert(home.includes('已完成'), '首页的仪轨清单缺「已完成」段')
+  // 香轮即运行开关：停止态要有专门的样式钩子
+  assert(home.includes('is-paused'), '首页的香轮缺停止态（点击可继续）')
+  // 仪轨行可念其名（喇叭）
+  assert(home.includes('speak'), '首页没有念出仪轨名的入口')
 
   // 手记在 noteState 里，不在 state 里——取错了会让整个首页渲染失败
   // （曾因此白屏：Cannot read properties of undefined）
@@ -1619,22 +1704,26 @@ await check('首页三栏齐备', async () => {
   const renderNow = main.slice(main.indexOf('function renderNow'))
   assert(/notes:\s*noteState\.notes/.test(renderNow.slice(0, 400)),
     '首页的手记取错了来源（应取 noteState.notes）')
-  return '当前日程 / 参考资料 / 历史心得'
+  return '状态区（香轮＋统计） / 进行中 / 已完成'
 })
 
-await check('计划页支持模式与需求输入', async () => {
+await check('计划页：模式（居家／禅七）与原子活动', async () => {
+  // 2026-12-25 计划页改版：删去「按需求自动排」输入区，
+  // 改为**居家模式**（早/中/晚三卡 + 周期 1/3/7 天）与
+  // **禅七模式**（国内 TOP10 禅堂，点击即按其作息铺满当前天数）。
   const plan = await readFile(join(ROOT, 'packages/ui/src/plan.ts'), 'utf8')
   assert(/export function applyPreset/.test(plan), '缺模式套用')
-  assert(/export function parseIntent/.test(plan), '缺需求解析')
-  assert(/export function planFromRequest/.test(plan), '缺需求自动排程')
+  assert(/export function applyTemple/.test(plan), '缺禅堂铺排')
+  assert(/export const TEMPLE_PRESETS/.test(plan), '缺国内禅堂预设')
   assert(/export function addSegment/.test(plan), '缺原子活动增删')
   assert(/export function moveSlot/.test(plan), '缺时段微调')
 
   const view = await readFile(join(ROOT, 'apps/web/src/plan-view.ts'), 'utf8')
   assert(view.includes('data-preset'), '计划页缺模式选择')
-  assert(view.includes('plan-request'), '计划页缺需求输入框')
+  assert(view.includes('data-temple'), '计划页缺禅堂选择')
+  assert(view.includes('data-cycle'), '计划页缺周期选择')
   assert(view.includes('data-pick-unit'), '计划页缺原子活动选择')
-  return '模式 / 需求输入 / 原子活动 / 时段微调'
+  return '居家（周期）/ 禅七（禅堂）/ 原子活动 / 时段微调'
 })
 
 await check('一日作息：支香与生活行齐备', async () => {

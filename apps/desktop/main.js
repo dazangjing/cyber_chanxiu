@@ -11,10 +11,11 @@
  *   node_modules/.bin/electron . --smoke  无窗口冒烟（加载完成即退出，CI 用）
  */
 const {
-  app, BrowserWindow, protocol,
+  app, BrowserWindow, protocol, ipcMain,
 } = require('electron')
 const { join, normalize, extname } = require('path')
 const { existsSync, statSync, readFileSync } = require('fs')
+const { spawn } = require('child_process')
 
 // 冒烟模式：环境变量（开发机直跑）或标记文件（经 `open` 启动时环境变量不传递，
 // 且会话沙箱禁写 HOME 会阻止 Electron 直接执行，只能走 LaunchServices）
@@ -159,6 +160,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  registerTtsHandlers()
   protocol.handle('app', (req) => {
     const url = new URL(req.url)
     let p = decodeURIComponent(url.pathname)
@@ -181,6 +183,82 @@ app.whenReady().then(() => {
   createWindow()
 })
 
+/**
+ * 原生语音：仪轨开始时念出其名
+ *
+ * 页面侧 `window.chanxiuTts.speak(text, rate, chant)`（preload 转发过来），
+ * 主进程据此调系统语音：
+ *   - macOS   —— `say`（自带中文音色 Tingting 等）
+ *   - Windows —— PowerShell 的 System.Speech
+ *   - 其余    —— 不出声（页面退回 speechSynthesis）
+ *
+ * 念诵节奏（chant）：语速 ×0.85、句读留白 —— 与安卓／iOS／鸿蒙同一套规则。
+ */
+let ttsProcess = null
+
+/** 当前在念的进程（新的来了就掐掉旧的——两支香的名字叠着念，听着是乱的） */
+function stopTts() {
+  if (ttsProcess) {
+    try { ttsProcess.kill() } catch { /* 已退出 */ }
+    ttsProcess = null
+  }
+}
+
+/** 唱诵节奏：句读处拉开留白（与另三端同一套规则） */
+function chantText(text) {
+  return '　' + text
+    .replace(/，/g, '，，')
+    .replace(/。/g, '。　')
+    .replace(/！/g, '！　')
+    .replace(/？/g, '？　')
+}
+
+function registerTtsHandlers() {
+  ipcMain.on('chanxiu-tts-stop', () => stopTts())
+
+  ipcMain.on('chanxiu-tts-speak', (_e, text, rate, chant) => {
+    const body = String(text ?? '').trim()
+    if (!body) return
+    stopTts()
+
+    // 语速：页面给的 0.7 / 0.85 / 1 / 1.15；唱诵再慢一线
+    const base = Math.max(0.5, Math.min(1.5, Number(rate) || 1))
+    const speed = chant ? base * 0.85 : base
+    const spoken = chant ? chantText(body) : body
+
+    if (process.platform === 'darwin') {
+      // `say` 的 -r 是「每分钟字数」：默认约 175，故按倍率折算
+      const wpm = Math.round(175 * speed)
+      try {
+        ttsProcess = spawn('say', ['-r', String(wpm), '--', spoken], { stdio: 'ignore' })
+        ttsProcess.on('exit', () => { ttsProcess = null })
+      } catch {
+        ttsProcess = null
+      }
+      return
+    }
+
+    if (process.platform === 'win32') {
+      // Windows：System.Speech（-1 抛异常即静默）
+      const wpm = Math.round(175 * speed)
+      const script = `Add-Type -AssemblyName System.Speech;` +
+        `$s = New-Object System.Speech.Synthesis.SpeechSynthesizer;` +
+        `$s.Rate = ${Math.max(-10, Math.min(10, Math.round((speed - 1) * 5)))};` +
+        `$s.Speak(${JSON.stringify(spoken)})`
+      try {
+        ttsProcess = spawn('powershell', ['-NoProfile', '-Command', script], { stdio: 'ignore' })
+        ttsProcess.on('exit', () => { ttsProcess = null })
+      } catch {
+        ttsProcess = null
+      }
+      return
+    }
+
+    // Linux 等：不出声，页面会退回 speechSynthesis
+  })
+}
+
 app.on('window-all-closed', () => {
+  stopTts()
   app.quit()
 })

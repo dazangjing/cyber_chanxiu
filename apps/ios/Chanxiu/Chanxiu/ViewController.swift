@@ -12,6 +12,8 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
 
     /// 原生外观桥（状态栏明暗 + 触感）
     private var appearance: AppearanceBridge?
+    /// 原生语音桥（仪轨开始时念出其名）
+    private var tts: TtsBridge?
     /// 状态栏/导航栏底色（随主题换）
     private var barBackgroundColor: UIColor = ViewController.bgColor
 
@@ -38,6 +40,12 @@ class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
         let appearance = AppearanceBridge(controller: self)
         userContent.add(appearance, name: AppearanceBridge.name)
         self.appearance = appearance
+        // 注入原生语音桥：window.chanxiuTts（仪轨开始时念出其名）
+        // WKWebView 的 speechSynthesis 在 iOS 上不可靠（音色常为空，念了没声），
+        // 故由 AVSpeechSynthesizer 出声（与安卓、鸿蒙同一套签名与念诵节奏）。
+        let tts = TtsBridge()
+        userContent.add(tts, name: TtsBridge.name)
+        self.tts = tts
         configuration.userContentController = userContent
 
         // 请求通知权限（息屏也能响的前提）

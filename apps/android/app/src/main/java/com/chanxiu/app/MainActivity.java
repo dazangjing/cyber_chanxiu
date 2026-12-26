@@ -82,6 +82,9 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AlarmBridge(alarms), "chanxiuAlarm");
         // 原生外观桥（状态栏明暗 + 触感）
         webView.addJavascriptInterface(new AppearanceBridge(this, getWindow()), "chanxiuNative");
+        // 原生语音桥（仪轨开始时念出其名）—— WebView 的 speechSynthesis 在
+        // 安卓上多半没音色（念了没声），故由原生 TextToSpeech 出声。
+        webView.addJavascriptInterface(new TtsBridge(this), "chanxiuTts");
 
         // 注册安全区监听（页面加载完后还会再注入一次）
         injectSafeAreaInsets();

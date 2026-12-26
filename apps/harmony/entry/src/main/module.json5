@@ -38,11 +38,6 @@
         "usedScene": { "abilities": ["EntryAbility"], "when": "inuse" }
       },
       {
-        "name": "ohos.permission.NOTIFICATION_CONTROLLER",
-        "reason": "$string:reason_notification",
-        "usedScene": { "abilities": ["EntryAbility"], "when": "inuse" }
-      },
-      {
         "name": "ohos.permission.PUBLISH_AGENT_REMINDER",
         "reason": "$string:reason_alarm",
         "usedScene": { "abilities": ["EntryAbility"], "when": "inuse" }

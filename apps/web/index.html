@@ -50,34 +50,27 @@
     <div class="alarm-hint" id="alarm-hint">长按停止</div>
   </div>
 
-  <!-- 紧急停止层 -->
-  <div id="stop-layer" class="stop-layer" hidden>
-    <div class="stop-word">已 停</div>
-    <div class="stop-hint">长按 3 秒恢复</div>
-  </div>
-
   <!-- 主界面 -->
   <div id="app" class="app">
-    <header class="topbar">
-      <h1 class="brand">禅修</h1>
-      <nav class="tabs" id="tabs">
-        <button class="tab active" data-tab="now">首页</button>
-        <button class="tab" data-tab="schedule">日程</button>
-        <button class="tab" data-tab="plan">计划</button>
-        <button class="tab" data-tab="library">仪轨</button>
-        <button class="tab" data-tab="archive">历史</button>
-        <button class="tab" data-tab="analysis">分析</button>
-        <button class="tab" data-tab="teaching">参考</button>
-        <button class="tab" data-tab="settings">设置</button>
-      </nav>
-    </header>
 
     <main id="view" class="view"></main>
 
-    <footer class="footbar">
-      <button class="ghost" id="btn-pause">暂停</button>
-      <button class="ghost danger" id="btn-stop">长按停止</button>
-    </footer>
+    <div class="more-menu" id="more-menu" hidden>
+      <button class="more-item" data-tab="analysis">分析</button>
+      <button class="more-item" data-tab="library">仪轨</button>
+      <button class="more-item" data-tab="archive">历史</button>
+      <button class="more-item" data-tab="teaching">参考</button>
+      <button class="more-item" data-tab="voice">声音</button>
+      <button class="more-item" data-tab="settings">设置</button>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-tab="now">首页</button>
+      <button class="tab" data-tab="plan">计划</button>
+      <button class="tab" data-tab="zen">当机</button>
+      <button class="tab" id="tab-more" aria-label="更多" aria-expanded="false">设置</button>
+    </nav>
+
   </div>
 
   <script type="module" src="./src/main.ts"></script>

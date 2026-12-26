@@ -1,0 +1,30 @@
+{
+  "signingConfigs": [
+    {
+      "name": "default",
+      "type": "HarmonyOS",
+      "material": {
+        "certpath": "/Users/jk/.ohos/config/default_harmony_FBP9KRT2VN3UX6hhf-6pfXexxpyKR7Ui39EFxrDrGOE=.cer",
+        "keyAlias": "debugKey",
+        "keyPassword": "0000001B771A0818858282783DC25FD8CA9EEB5639EE9F9B0948D8AC8F1B0F13CF41996368DFC78406CB28",
+        "profile": "/Users/jk/.ohos/config/default_harmony_FBP9KRT2VN3UX6hhf-6pfXexxpyKR7Ui39EFxrDrGOE=.p7b",
+        "signAlg": "SHA256withECDSA",
+        "storeFile": "/Users/jk/.ohos/config/default_harmony_FBP9KRT2VN3UX6hhf-6pfXexxpyKR7Ui39EFxrDrGOE=.p12",
+        "storePassword": "0000001BEAD29DFC0D9A6DDA288151002727B61C47AE1D428A5113AB8C0BAEBE971CE5FA1C43F0C5A537C8"
+      }
+    },
+    {
+      "name": "chanxiurelease",
+      "type": "HarmonyOS",
+      "material": {
+        "certpath": "/Users/jk/.ohos/config/chanxiurelease_harmony_FBP9KRT2VN3UX6hhf-6pfXexxpyKR7Ui39EFxrDrGOE=.cer",
+        "keyAlias": "debugKey",
+        "keyPassword": "0000001B1CBE066E26D49D6640A3381875AA53278FCF0F4B650E81DD725AAE67642D59B7A22772760BB9BB",
+        "profile": "/Users/jk/.ohos/config/chanxiurelease_harmony_FBP9KRT2VN3UX6hhf-6pfXexxpyKR7Ui39EFxrDrGOE=.p7b",
+        "signAlg": "SHA256withECDSA",
+        "storeFile": "/Users/jk/.ohos/config/chanxiurelease_harmony_FBP9KRT2VN3UX6hhf-6pfXexxpyKR7Ui39EFxrDrGOE=.p12",
+        "storePassword": "0000001B6A277F317E86EA974449EFA257C36FD0E02CF16A4261201A43F99AC9BD40586072E61FFDBB87EE"
+      }
+    }
+  ]
+}

@@ -551,6 +551,7 @@ body::before {
   font-size: 13.5px;
   font-weight: 500;
   padding: 10px 18px;
+  touch-action: manipulation;
   transition: background .16s ease, color .16s ease, transform .12s ease;
 }
 
@@ -2693,3 +2694,418 @@ body::before {
 :root[data-theme='night'] .rep-action {
   background: rgba(62, 213, 194, 0.13);
 }
+
+/* 香轮即开关：进行中轻微跳动，停止后回到浅色轨道，点圆环继续 */
+.home-dial { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.home-dial .dial-ring:not(.is-paused)::after { animation-duration: 2.6s; }
+.home-dial .dial-ring.is-paused {
+  background: conic-gradient(var(--line-soft) calc(var(--p, 0) * 1%), var(--line-soft) 0);
+}
+.home-dial .dial-ring.is-paused::after {
+  animation: none;
+  box-shadow: none;
+  opacity: .18;
+}
+.home-dial .dial-ring.is-paused .dial-time { color: var(--ink-faint); }
+.dial-hint {
+  color: var(--ink-faint);
+  font-size: 12px;
+  margin: 6px 0 2px;
+  text-align: center;
+}
+
+/* 一级菜单固定在底部，方便单手操作 */
+#app > .tabs {
+  flex: none;
+  margin-left: 0;
+  gap: 6px;
+  background: var(--glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--line-soft);
+  padding: 8px max(12px, var(--sa-left)) calc(8px + var(--sa-bottom)) max(12px, var(--sa-right));
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+}
+#app > .tabs .tab { flex: 1 0 auto; text-align: center; }
+
+/* 停止/暂停：圆环换深灰底浅字，高对比度，一眼能看出停着 */
+.home-dial .dial-ring.is-paused .dial-inner {
+  background: #3B444B;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.home-dial .dial-ring.is-paused .dial-time { color: #EDF2F4; }
+.home-dial .dial-ring.is-paused .dial-label { color: #C3CDD3; }
+
+/* 菜单移到底部后，顶部安全区交给内容区自己让开 */
+.view { padding-top: calc(8px + var(--sa-top)); }
+
+/* 8 个一级菜单一屏放下，不用横向找 */
+#app > .tabs { overflow: visible; }
+#app > .tabs .tab {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 14px;
+  padding: 10px 2px;
+  text-align: center;
+}
+
+/* 「更多」弹出菜单：折叠的五个页面 */
+.more-menu {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  bottom: calc(62px + var(--sa-bottom));
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  min-width: 128px;
+  padding: 6px;
+  position: absolute;
+  right: max(12px, var(--sa-right));
+  z-index: 30;
+}
+.more-item {
+  background: none;
+  border: none;
+  border-radius: 10px;
+  color: var(--ink-dim);
+  font-family: var(--sans);
+  font-size: 14px;
+  min-height: 44px;
+  padding: 10px 14px;
+  text-align: left;
+}
+.more-item:hover { background: var(--card); color: var(--ink); }
+.more-item:active { background: var(--accent-soft); }
+
+/* 「更多」用三横杠图标，不占文字宽度 */
+#tab-more { display: inline-flex; align-items: center; justify-content: center; }
+#tab-more .icon-menu { display: block; }
+
+/* 四格统计：数字与标签都居中 */
+.home-stats .stat { text-align: center; }
+.home-stats .stat .n,
+.home-stats .stat .l { text-align: center; }
+
+/* 卡片内标题（与「参考资料」一致：标题在卡内） */
+.home-card-title {
+  color: var(--ink-dim);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+/* 卡头里的「调整日程」取代原来的状态词 */
+.hs-plan {
+  background: none;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink-dim);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  min-height: 28px;
+  padding: 4px 12px;
+}
+.hs-plan:active { background: var(--card); }
+
+/* 当前仪轨流程：一行一个单元，点开看解释 */
+.home-flow { padding-bottom: 10px; }
+.rf-row {
+  align-items: center;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.rf-row:first-of-type { border-top: none; }
+.rf-time {
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  width: 3.4em;
+}
+.rf-name { color: var(--ink); flex: 1 1 auto; font-size: 14.5px; }
+.rf-dur { color: var(--ink-faint); font-size: 11.5px; }
+.rf-caret { color: var(--ink-faint); font-size: 12px; transition: transform .16s ease; }
+.rf-row[aria-expanded='true'] .rf-caret { transform: rotate(180deg); }
+.rf-detail {
+  background: var(--surface-2);
+  border-radius: 10px;
+  margin: 2px 0 8px;
+  padding: 10px 12px;
+}
+.rf-gist { color: var(--ink-dim); font-size: 12.5px; margin-bottom: 6px; }
+.rf-why { color: var(--ink-dim); font-size: 12.5px; line-height: 1.55; margin-top: 4px; }
+.rf-k {
+  color: var(--accent-3);
+  font-size: 11px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+.rf-steps { margin-top: 8px; }
+.rf-step {
+  color: var(--ink-faint);
+  font-size: 12px;
+  line-height: 1.55;
+  padding-left: 10px;
+  position: relative;
+}
+.rf-step::before {
+  color: var(--line);
+  content: '·';
+  left: 0;
+  position: absolute;
+}
+
+/* 正在执行的那一条：背景高亮 */
+.rf-row.is-current {
+  background: var(--accent-soft);
+  border-radius: 10px;
+  border-top-color: transparent;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.rf-row.is-current .rf-name { color: var(--accent); font-weight: 600; }
+
+/* 首页操作：调整日程 / 立即结束 / 记录总结 */
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.hs-plan.danger { border-color: rgba(194, 65, 12, 0.4); color: var(--danger); }
+
+/* 已完成段：压低对比度，只作回看 */
+.flow-done-title { margin-top: 14px; }
+.rf-row.is-done .rf-name,
+.rf-row.is-done .rf-time,
+.rf-row.is-done .rf-dur { color: var(--ink-faint); }
+
+/* 居家模式：早 / 中 / 晚卡片 + 周期 */
+.cycle-row { align-items: center; display: flex; gap: 8px; margin: 8px 0 12px; }
+.cycle-label { color: var(--ink-faint); font-size: 12px; }
+.cycle-chip {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink-dim);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  min-height: 32px;
+  padding: 6px 14px;
+}
+.cycle-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.home-slot-cards {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hslot-card {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 10px 8px;
+}
+.hslot-head { align-items: center; display: flex; justify-content: space-between; }
+.hslot-label {
+  background: var(--accent-soft);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+}
+.hslot-time { color: var(--ink-dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.hslot-name { color: var(--ink); font-size: 14px; font-weight: 600; }
+.hslot-len { color: var(--ink-faint); font-size: 11px; }
+.hslot-tools {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 2px;
+}
+.hslot-tools .mini { font-size: 11px; padding: 6px 0; text-align: center; }
+.hslot-tools .mini.wide { grid-column: 1 / -1; }
+
+/* 记录总结：三张卡片 */
+.ncard {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  padding: 14px 14px 12px;
+}
+.ncard-title {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.ncard .rec { border: none; padding: 0; }
+
+/* 居家卡片：可选开始时间 */
+.hslot-time-input {
+  background: var(--surface-2, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  color: var(--ink-dim);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  max-width: 78px;
+  width: 78px;
+  min-height: 28px;
+  padding: 2px 4px;
+  text-align: center;
+}
+.hslot-time-input::-webkit-calendar-picker-indicator { opacity: 0.5; }
+
+/* 当机：问答（文字为主，输入贴底） */
+.zc-page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 120px);
+}
+.zc-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 22px;
+  margin: 20px 0 14px;
+  overflow-y: auto;
+  padding-bottom: 8px;
+}
+.zc-row { display: flex; flex-direction: column; gap: 6px; }
+.zc-row.is-user { align-items: flex-end; }
+.zc-who { color: var(--accent-3); font-size: 12px; letter-spacing: .08em; }
+.zc-text { color: var(--ink); font-size: 15px; line-height: 1.9; }
+.zc-row.is-user .zc-text { color: var(--ink-dim); font-size: 13.5px; line-height: 1.7; text-align: right; }
+.zc-input {
+  margin-top: auto;
+  padding: 10px 0 8px;
+}
+.zc-bar {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 24px;
+  display: flex;
+  gap: 6px;
+  padding: 4px 4px 4px 16px;
+}
+.zc-field {
+  background: none;
+  border: none;
+  color: var(--ink);
+  flex: 1;
+  font-family: var(--sans);
+  font-size: 15px;
+  min-height: 38px;
+  min-width: 0;
+  outline: none;
+}
+.zc-field::placeholder { color: var(--ink-faint); }
+.zc-send {
+  align-items: center;
+  background: var(--accent);
+  border: none;
+  border-radius: 50%;
+  color: var(--accent-ink);
+  display: flex;
+  flex: none;
+  height: 38px;
+  justify-content: center;
+  width: 38px;
+}
+.zc-send:active { transform: scale(0.94); }
+
+/* 禅七模板：时间线 */
+.pd-rows {
+  border-left: 1px solid var(--line-soft);
+  margin-left: 6px;
+  max-height: none;
+  overflow: visible;
+  padding-left: 16px;
+}
+.pd-row {
+  border-bottom: none;
+  position: relative;
+  row-gap: 2px;
+}
+.pd-row::before {
+  background: var(--line-strong, #4a4a4a);
+  border-radius: 50%;
+  content: '';
+  height: 7px;
+  left: -20px;
+  position: absolute;
+  top: 15px;
+  width: 7px;
+}
+.pd-row.is-scent::before { background: var(--accent-3); }
+.ncard .rec-head .rec-title { display: none; }
+
+/* 禅七：禅堂卡片 */
+.temple-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  margin: 8px 0 4px;
+}
+.temple-card {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  text-align: left;
+}
+.temple-card.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tc-name { color: var(--ink); font-size: 14px; font-weight: 600; }
+.tc-place { color: var(--ink-faint); font-size: 11px; }
+.tc-meta { color: var(--accent-3); font-size: 11px; }
+.tc-note { color: var(--ink-faint); font-size: 10.5px; line-height: 1.5; }
+
+/* 首页念一声 */
+.hs-unit-row {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.icon-btn {
+  align-items: center;
+  background: none;
+  border: 1px solid var(--line-soft);
+  border-radius: 50%;
+  color: var(--ink-dim);
+  display: flex;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
+}
+.icon-btn:active { color: var(--accent); }
+.rf-play {
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--ink-faint);
+  display: flex;
+  flex: none;
+  height: 24px;
+  justify-content: center;
+  margin-left: 2px;
+  padding: 0;
+  width: 24px;
+}
+.rf-play:active { color: var(--accent); }

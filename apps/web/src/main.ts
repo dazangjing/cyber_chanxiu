@@ -11,7 +11,7 @@
 import {
   ALL_UNITS, CATEGORY_NAMES, HOME_DEFAULT, TEMPLE_DEFAULT,
   RitualAudio, createSession, tick, interrupt, resume, finish,
-  localMidnight, narrate, schedule, standardDay,
+  narrate,
   assess, entryFrom, createHistoryStore, buildTrend,
   emptyNote, MAX_AUDIO_COUNT,
   type RoleId, type Session, type SessionPlan, type TempleProfile,
@@ -36,7 +36,7 @@ import {
 } from './screen-keep.ts'
 import {
   DEFAULT_SETTINGS, clearAll, loadHistory, loadNotes, loadPlan, loadProfileId,
-  loadSession, loadSettings, localStorageAdapter, saveNotes, savePlan,
+  clearSession, loadSession, loadSettings, localStorageAdapter, saveNotes, savePlan,
   saveProfileId, saveSession, saveSettings,
   type Settings,
 } from './store.ts'
@@ -45,14 +45,14 @@ import {
   type NoteContext,
 } from './notes-domain.ts'
 import {
-  emergencyResume, emergencyStop, heartbeat, pauseSession,
+  emergencyResume, emergencyStop, heartbeat,
   type SessionDriverContext,
 } from './session-driver.ts'
 import {
   bindArchivePage, renderArchivePage,
   type ArchiveBindContext, type ArchiveContext,
 } from './archive-view.ts'
-import { bindHome as bindHomePage, renderHome, type HomeBindContext } from './home-view.ts'
+import { bindHome as bindHomePage, clockText, renderHome, type HomeBindContext } from './home-view.ts'
 import { renderLibraryPage } from './library-view.ts'
 import { initReviews } from './review-domain.ts'
 import { renderSettingsPage } from './settings-view.ts'
@@ -62,6 +62,18 @@ import { initTheme } from './theme.ts'
 import {
   bindTeachings, renderTeachings, type TeachingBindContext,
 } from './teaching-view.ts'
+import {
+  bindZenChat, renderZenPage,
+  type ZenChatState,
+} from './zen-chat.ts'
+import {
+  bindVoice, renderVoice, speak,
+} from './voice.ts'
+import { buildPlan } from './plan-default.ts'
+import { showAlarm as showAlarmLayer } from './alarm-layer.ts'
+import {
+  bindLibrary as bindLibraryPage, type LibraryContext,
+} from './library-page.ts'
 import { renderPlan as renderPlanPage } from './plan-view.ts'
 import {
   type PlanPreset, type PlanSkeleton,
@@ -75,7 +87,7 @@ import {
 // 状态
 // ─────────────────────────────────────────────────────────────
 
-type Tab = 'now' | 'schedule' | 'library' | 'archive' | 'analysis' | 'plan' | 'teaching' | 'settings'
+type Tab = 'now' | 'schedule' | 'library' | 'archive' | 'analysis' | 'plan' | 'teaching' | 'settings' | 'summary' | 'zen' | 'voice'
 
 /** 计划页状态（单独成一个对象，便于整体替换） */
 const planState = {
@@ -91,6 +103,8 @@ const planState = {
   editingSlotId: null as string | null,
   /** 活动选择器当前分类 */
   pickerCategory: 'RIT',
+  /** 选中的禅堂（禅七模式） */
+  templeId: null as string | null,
 }
 
 /**
@@ -116,19 +130,23 @@ const noteState = {
   recordingConsented: false,
 }
 
+const restoredSession = loadSession()
+
 const state = {
   tab: 'now' as Tab,
+  /** 首页仪轨流程已展开的行 */
+  openFlows: new Set<number>(),
   settings: loadSettings(),
   profile: TEMPLE_DEFAULT,
   plan: loadPlan(),
-  session: loadSession(),
+  session: restoredSession,
   dayIndex: 1,
   libQuery: '',
   libCategory: '' as string,
   /** 正在播放全屏闹钟 */
   alarmEventId: null as string | null,
-  /** 紧急停止 */
-  stopped: false,
+  /** 紧急停止（重开 App 时按会话落盘的终态还原） */
+  stopped: restoredSession?.status === 'stopped',
   /** 上一次心跳时的单元索引；用于识别真正的"单元切换" */
   lastUnitIndex: -1,
   /** 禅修历史 */
@@ -164,7 +182,6 @@ const audioStore = new IndexedDbBlobStore()
 const $ = (id: string) => document.getElementById(id)!
 const view = $('view')
 const alarmLayer = $('alarm-layer')
-const stopLayer = $('stop-layer')
 /** 导航栏：未完成设置时藏起来（否则点了没反应） */
 let tabsEl: HTMLElement | null = null
 /** 底栏：模块顶层不查询 DOM（此时可能尚未就绪），改在 boot() 中取 */
@@ -182,6 +199,13 @@ let footbar: HTMLElement | null = null
  */
 function registerServiceWorker(): void {
   if (!('serviceWorker' in navigator)) return
+  // 鸿蒙壳里资源来自 rawfile，Service Worker 的 cache-first 会让更新永远不生效
+  if (location.hostname === 'appassets.local') {
+    void navigator.serviceWorker.getRegistrations()
+      .then((rs) => rs.forEach((r) => { void r.unregister() }))
+      .catch(() => {})
+    return
+  }
   // 仅在 http(s) 下有意义：Electron 的 app:// 与 file:// 不支持 SW
   const proto = location.protocol
   if (proto !== 'http:' && proto !== 'https:') return
@@ -234,6 +258,12 @@ async function boot(): Promise<void> {
   }
 
   bindEvents()
+
+  // 首页秒表：每秒刷新一次（元素不在当前页时自动跳过）
+  window.setInterval(() => {
+    const el = document.getElementById('live-clock')
+    if (el && state.session) el.textContent = clockText(state.session, Date.now())
+  }, 1000)
   // 点评：读盘一次，并注入宿主（手记与历史会被整体替换，故用 getter）
   initReviews({ render: () => render(), notes: () => noteState.notes, history: () => state.history, target: () => noteTargetSessionId(), settings: () => state.settings })
   initSettings({ settings: () => state.settings, save: (s) => { state.settings = s; saveSettings(s) }, render: () => render() })
@@ -243,107 +273,43 @@ async function boot(): Promise<void> {
   setInterval(() => heartbeat(driverCtx()), 1000)
 }
 
-function buildPlan(settings: Settings, profile: TempleProfile): SessionPlan {
-  const days = Math.max(1, Math.min(30, settings.days))
-  const dayPlans = []
-  for (let d = 1; d <= days; d++) {
-    dayPlans.push(
-      standardDay(d, [
-        {
-          name: '早课香',
-          start: 5 * 3600,
-          segments: [
-            { unitId: 'RSE.CALL_START' },
-            { unitId: 'RIT.WALK_CIRCLE' },
-            { unitId: 'LIF.SIT_ZAZEN' },
-            { unitId: 'RSE.STOP_SILENCE' },
-          ],
-        },
-        {
-          name: '午板香',
-          start: 11 * 3600 + 30 * 60,
-          segments: [
-            { unitId: 'RSE.CALL_START' },
-            { unitId: 'RIT.WALK_CIRCLE' },
-            { unitId: 'LIF.SIT_ZAZEN' },
-            { unitId: 'RSE.STOP_SILENCE' },
-          ],
-        },
-        {
-          name: '晚四支香',
-          start: 21 * 3600,
-          segments: [
-            { unitId: 'RSE.CALL_START' },
-            { unitId: 'RIT.WALK_CIRCLE' },
-            { unitId: 'LIF.SIT_ZAZEN' },
-            { unitId: 'RSE.STOP_SILENCE' },
-          ],
-        },
-      ]),
-    )
-  }
-
-  const compression =
-    settings.mode === 'lay' ? 0.45 : settings.mode === 'fragment' ? 0.7 : 0
-
-  return schedule({
-    days,
-    dayPlans,
-    profile,
-    compression,
-    mergePolicy: settings.mode === 'lay' ? 'family' : 'none',
-    epoch: localMidnight(new Date()),
-  })
-}
-
 // ─────────────────────────────────────────────────────────────
 // 事件绑定
 // ─────────────────────────────────────────────────────────────
 
+/** 折叠在「更多」里的页面 */
+const MORE_TABS: Tab[] = ['analysis', 'library', 'archive', 'teaching', 'voice', 'settings']
+
+/** 当机页的问答状态 */
+const zenState: ZenChatState = { messages: [], draft: '' }
+
 function bindEvents(): void {
+  const moreMenu = $('more-menu')
   $('tabs').addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest('.tab') as HTMLElement | null
     if (!btn) return
+    if (btn.id === 'tab-more') {
+      const willOpen = moreMenu.hasAttribute('hidden')
+      if (willOpen) moreMenu.removeAttribute('hidden')
+      else moreMenu.setAttribute('hidden', '')
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false')
+      return
+    }
     state.tab = btn.dataset.tab as Tab
+    moreMenu.setAttribute('hidden', '')
     nativeHaptic('light')
     render()
   })
 
-  $('btn-pause').addEventListener('click', () => {
-    pauseSession(driverCtx())
-    if (state.session) saveSession(state.session)
+  moreMenu.addEventListener('click', (e) => {
+    const item = (e.target as HTMLElement).closest('.more-item') as HTMLElement | null
+    if (!item) return
+    state.tab = item.dataset.tab as Tab
+    moreMenu.setAttribute('hidden', '')
+    nativeHaptic('light')
+    render()
   })
 
-  bindLongPress($('btn-stop'), () => emergencyStop(driverCtx()))
-  bindLongPress(stopLayer, () => emergencyResume(driverCtx()))
-
-  // 任何位置长按 3 秒 = 紧急停止
-  bindLongPress(document.body, () => {
-    nativeHaptic('heavy')
-    emergencyStop(driverCtx())
-  }, 3000)
-}
-
-function bindLongPress(
-  el: HTMLElement,
-  fn: () => void,
-  ms = 1500,
-): void {
-  let timer: number | undefined
-  const start = () => {
-    timer = window.setTimeout(fn, ms)
-  }
-  const cancel = () => {
-    if (timer !== undefined) {
-      clearTimeout(timer)
-      timer = undefined
-    }
-  }
-  el.addEventListener('pointerdown', start)
-  el.addEventListener('pointerup', cancel)
-  el.addEventListener('pointerleave', cancel)
-  el.addEventListener('pointercancel', cancel)
-  el.addEventListener('contextmenu', (e) => e.preventDefault())
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -379,61 +345,35 @@ function driverCtx(): SessionDriverContext {
         /* 音频不可用时静默 */
       }
     },
-    speak,
-    showAlarm,
+    speak: (text: string) => speak(text, state.settings),
+    showAlarm: (ev, now) => showAlarmLayer(
+      {
+        layer: alarmLayer,
+        $: (id) => document.getElementById(id),
+        stopped: () => state.stopped,
+        setAlarmEventId: (id) => { state.alarmEventId = id },
+      },
+      ev, now,
+    ),
     hideAlarm: () => {
       alarmLayer.hidden = true
       state.alarmEventId = null
     },
-    showStopLayer: () => { stopLayer.hidden = false },
-    hideStopLayer: () => { stopLayer.hidden = true },
+    showStopLayer: () => {},
+    hideStopLayer: () => {},
     hardMute: () => audio.hardMute(),
     unmute: () => audio.unmute(),
-    recordHistory: () => { void recordHistory() },
+    recordHistory: () => {
+      if (state.settings.recordHistory && state.session) ensureHistoryEntry(state.session.id)
+    },
     releaseWakeLock: () => { void releaseWakeLockNow() },
-    render,
+    // 总结页有输入框/录音，心跳重绘会打断输入
+    // 有输入框的页面不整页重绘，否则每秒心跳会把键盘顶回去、吞掉正在打的字
+    render: () => {
+      const quiet: Tab[] = ['summary', 'zen', 'voice', 'settings', 'plan']
+      if (!quiet.includes(state.tab)) render()
+    },
   }
-}
-
-/** 旁白播报（TTS 不可用时降级为纯法器音） */
-function speak(text: string): void {
-  const synth = (globalThis as any).speechSynthesis
-  if (!synth || !text) return
-  try {
-    const u = new SpeechSynthesisUtterance(text)
-    u.rate = 0.85
-    u.pitch = -2
-    u.lang = 'zh-CN'
-    synth.speak(u)
-  } catch {
-    /* TTS 不可用时降级为纯法器音 */
-  }
-}
-
-/** 全屏闹钟：熄屏时的大字提示 */
-function showAlarm(
-  ev: NonNullable<typeof state.plan>['events'][number],
-  now: number,
-): void {
-  if (state.stopped) return
-  const v = alarmView(ev, now)
-  $('alarm-clock').textContent = v.clock
-  $('alarm-unit').textContent = v.unitName
-  $('alarm-my-role').textContent = v.myRole
-  $('alarm-my-action').textContent = v.myAction
-  $('alarm-signal').textContent = v.signal
-  alarmLayer.hidden = false
-  state.alarmEventId = ev.id
-  // 触屏设备没有「提示音」，给一下轻震作为到点反馈
-  nativeHaptic('light')
-
-  // 用户点按即收起
-  const dismiss = () => {
-    alarmLayer.hidden = true
-    state.alarmEventId = null
-    alarmLayer.removeEventListener('pointerdown', dismiss)
-  }
-  alarmLayer.addEventListener('pointerdown', dismiss)
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -514,22 +454,54 @@ function ensureHistoryEntry(sessionId: string): void {
   })
 }
 
+/** 立即结束这一回：落历史、停表、回首页 */
+function endSessionNow(): void {
+  const s = state.session
+  if (!s) return
+  const now = Date.now()
+  const done = finish(s, now)
+  saveSession(done)
+  state.stopped = false
+  if (state.settings.recordHistory) ensureHistoryEntry(done.id)
+  state.session = null
+  clearSession()
+  void releaseWakeLockNow()
+  render()
+}
+
+/** 打开记录总结：录音 + 文字输入的独立页面 */
+function openSummary(): void {
+  noteState.notePanelOpen = true
+  state.tab = 'summary'
+  render()
+}
+
 function render(): void {
+  // 总结面板关掉（保存/取消）后回到首页
+  if (state.tab === 'summary' && !noteState.notePanelOpen) state.tab = 'now'
   // 没有会话就没有可暂停的东西——底栏收起来，
   // 免得「暂停」按钮点了没反应（那正是「点击没反应」的老毛病）。
-  if (state.session) footbar?.removeAttribute('hidden')
+  if (state.session && !state.stopped) footbar?.removeAttribute('hidden')
   else footbar?.setAttribute('hidden', '')
   tabsEl?.removeAttribute('hidden')
   // 同步导航的激活态（否则用户不知道自己在哪一页）
   tabsEl?.querySelectorAll('.tab').forEach((el) => {
-    el.classList.toggle('active', (el as HTMLElement).dataset.tab === state.tab)
+    const tab = (el as HTMLElement).dataset.tab
+    const active = tab === undefined
+      ? MORE_TABS.includes(state.tab)
+      : tab === state.tab
+    el.classList.toggle('active', active)
   })
   switch (state.tab) {
     case 'now': view.innerHTML = renderNow(); bindHomePage(homeCtx()); break
     case 'schedule': view.innerHTML = renderSchedule(); bindSchedule(); break
-    case 'library': view.innerHTML = renderLibrary(); bindLibrary(); break
+    case 'library': view.innerHTML = renderLibrary(); bindLibraryPage(libraryCtx()); break
     case 'archive': view.innerHTML = renderArchive(); bindArchivePage(archiveBindCtx()); break
     case 'analysis': view.innerHTML = renderAnalysis(); break
+    case 'zen':
+      view.innerHTML = renderZenChat()
+      bindZenChat({ state: zenState, view, $, esc, render })
+      break
     case 'plan':
       ensurePlanInit(planCtx())
       view.innerHTML = renderPlan()
@@ -537,6 +509,28 @@ function render(): void {
       break
     case 'teaching': view.innerHTML = renderTeachings({ openId: state.openTeaching, kind: state.refKind }, esc); bindTeachings(teachingCtx()); break
     case 'settings': view.innerHTML = renderSettingsPage(settingsCtx()); bindSettings(); break
+    case 'voice':
+      view.innerHTML = renderVoice(state.settings, esc)
+      bindVoice(
+        view, $, () => state.settings,
+        (s) => { state.settings = s },
+        render,
+        () => saveSettings(state.settings),
+      )
+      break
+    case 'summary': {
+      view.innerHTML = `
+        <div class="sec-title">记录总结</div>
+        <button class="ghost plain" id="btn-summary-back">返回首页</button>
+        ${renderNotePanel(noteCtx())}`
+      bindNotePanel(noteCtx())
+      $('btn-summary-back')?.addEventListener('click', () => {
+        noteState.notePanelOpen = false
+        state.tab = 'now'
+        render()
+      })
+      break
+    }
   }
 }
 
@@ -547,6 +541,12 @@ function esc(s: string): string {
 
 function renderArchive(): string {
   return renderArchivePage(archiveCtx())
+}
+
+function renderZenChat(): string {
+  return renderZenPage(
+    { state: zenState, view, $, esc, render }, esc,
+  )
 }
 
 function renderAnalysis(): string {
@@ -564,6 +564,7 @@ function renderNow(): string {
     units: ALL_UNITS,
     dayIndex: state.dayIndex,
     categoryNames: CATEGORY_NAMES,
+    openFlows: state.openFlows,
   }, esc)
 }
 
@@ -577,48 +578,25 @@ function renderLibrary(): string {
   }, esc)
 }
 
-function bindLibrary(): void {
-  const q = $('lib-q') as HTMLInputElement | null
-  if (q) {
-    q.addEventListener('input', () => {
-      state.libQuery = q.value
-      const pos = q.selectionStart
-      render()
-      const nq = $('lib-q') as HTMLInputElement | null
-      if (nq) {
-        nq.focus()
-        nq.setSelectionRange(pos, pos)
-      }
-    })
+/** 仪轨库页的上下文适配器 */
+function libraryCtx(): LibraryContext {
+  return {
+    view,
+    $: (id) => document.getElementById(id),
+    get: () => ({
+      libQuery: state.libQuery,
+      libCategory: state.libCategory,
+      openUnitId: state.openUnitId,
+      expandedUnitId: state.expandedUnitId,
+    }),
+    set: (patch) => {
+      if (patch.libQuery !== undefined) state.libQuery = patch.libQuery
+      if (patch.libCategory !== undefined) state.libCategory = patch.libCategory
+      if (patch.openUnitId !== undefined) state.openUnitId = patch.openUnitId
+      if (patch.expandedUnitId !== undefined) state.expandedUnitId = patch.expandedUnitId
+    },
+    render,
   }
-  view.querySelectorAll('.cat').forEach((el) => {
-    el.addEventListener('click', () => {
-      state.libCategory = (el as HTMLElement).dataset.cat ?? ''
-      render()
-    })
-  })
-  // 展开某个仪轨的详情
-  view.querySelectorAll('[data-unit]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const id = (el as HTMLElement).dataset.unit!
-      state.openUnitId = state.openUnitId === id ? null : id
-      render()
-    })
-  })
-  // 「更多」：展开全部动作细节
-  view.querySelectorAll('[data-more]').forEach((el) => {
-    el.addEventListener('click', () => {
-      state.expandedUnitId = (el as HTMLElement).dataset.more!
-      render()
-    })
-  })
-  // 「收起」：回到两行
-  view.querySelectorAll('[data-less]').forEach((el) => {
-    el.addEventListener('click', () => {
-      state.expandedUnitId = null
-      render()
-    })
-  })
 }
 
 /** 历史页的上下文适配器 */
@@ -698,6 +676,19 @@ function homeCtx(): HomeBindContext {
       render()
     },
     begin: beginSession,
+    endNow: endSessionNow,
+    openSummary: openSummary,
+    toggleRun: () => {
+      if (state.stopped) emergencyResume(driverCtx())
+      else emergencyStop(driverCtx())
+    },
+    toggleFlow: (index) => {
+      if (state.openFlows.has(index)) state.openFlows.delete(index)
+      else state.openFlows.add(index)
+      render()
+    },
+    openFlows: state.openFlows,
+    speak: (text) => speak(text, state.settings),
   }
 }
 
@@ -726,6 +717,10 @@ function planCtx(): PlanDomainContext {
       state.lastUnitIndex = -1
     },
     registerAlarms: (plan) => registerNativeAlarms(plan),
+    setDays: (days) => {
+      state.settings = { ...state.settings, days }
+      saveSettings(state.settings)
+    },
     goHome: () => {
       state.tab = 'now'
     },
@@ -741,6 +736,7 @@ function renderPlan(): string {
     requestNote: planState.requestNote,
     editingSlotId: planState.editingSlotId,
     pickerCategory: planState.pickerCategory,
+    templeId: planState.templeId,
   }, esc)
 }
 

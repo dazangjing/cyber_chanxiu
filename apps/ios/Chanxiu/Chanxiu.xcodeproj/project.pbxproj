@@ -49,6 +49,13 @@
 			<key>fileRef</key>
 			<string>B00000000000000000000006</string>
 		</dict>
+		<key>A10000000000000000000007</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+			<key>fileRef</key>
+			<string>B00000000000000000000007</string>
+		</dict>
 		<key>B00000000000000000000001</key>
 		<dict>
 			<key>isa</key>
@@ -115,6 +122,17 @@
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
+		<key>B00000000000000000000007</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>TtsBridge.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
 		<key>C00000000000000000000001</key>
 		<dict>
 			<key>isa</key>
@@ -164,6 +182,7 @@
 				<string>B00000000000000000000005</string>
 				<string>B00000000000000000000006</string>
 				<string>B00000000000000000000004</string>
+				<string>B00000000000000000000007</string>
 				<string>B00000000000000000000003</string>
 			</array>
 			<key>path</key>
@@ -183,6 +202,7 @@
 				<string>A10000000000000000000002</string>
 				<string>A10000000000000000000005</string>
 				<string>A10000000000000000000006</string>
+				<string>A10000000000000000000007</string>
 			</array>
 			<key>runOnlyForDeploymentPostprocessing</key>
 			<integer>0</integer>

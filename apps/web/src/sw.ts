@@ -9,7 +9,7 @@
  */
 
 // 版本号随界面改动递增：改名即换缓存，旧壳自动作废（activate 时删）
-const CACHE = 'chanxiu-v2'
+const CACHE = 'chanxiu-v3'
 // 相对 sw.js 所在目录（dist 根）的路径
 // 注意：不预缓存 skills/figures.json（约 3MB），按需加载后由 fetch 处理器缓存
 const SHELL = [

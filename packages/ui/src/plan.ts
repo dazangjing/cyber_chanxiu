@@ -45,7 +45,7 @@ export interface PlanSkeleton {
 // 模式预设
 // ─────────────────────────────────────────────────────────────
 
-export type PlanPreset = 'convenient' | 'intensive' | 'custom'
+export type PlanPreset = 'convenient' | 'intensive' | 'home' | 'custom'
 
 export interface PlanPresetInfo {
   key: PlanPreset
@@ -57,6 +57,7 @@ export interface PlanPresetInfo {
 export const PLAN_PRESETS: PlanPresetInfo[] = [
   { key: 'convenient', label: '方便禅七', hint: '每日两支，早晚各一，中间留足休息' },
   { key: 'intensive', label: '精进禅七', hint: '每日三支，依《禅七仪规》早晚四支香' },
+  { key: 'home', label: '居家', hint: '在家不拘形式：早晚各一段，坐禅与行香自选，时段可再调' },
   { key: 'custom', label: '自定义', hint: '从空白开始，自己安排时段' },
 ]
 
@@ -67,6 +68,13 @@ export function presetDay(preset: PlanPreset): PlanSlot[] {
       slot('早课香', 5 * 3600, 3600, ['RSE.CALL_START', 'RIT.WALK_CIRCLE', 'LIF.SIT_ZAZEN', 'BRD.JING_CE', 'RSE.STOP_SILENCE']),
       slot('午板香', 11 * 3600 + 1800, 3600, ['RSE.CALL_START', 'RIT.WALK_CIRCLE', 'LIF.SIT_ZAZEN', 'RSE.STOP_SILENCE']),
       slot('晚四支香', 21 * 3600, 3600, ['RSE.CALL_START', 'RIT.WALK_CIRCLE', 'LIF.SIT_ZAZEN', 'BRD.JING_CE', 'RSE.STOP_SILENCE']),
+    ]
+  }
+  if (preset === 'home') {
+    return [
+      slot('晨坐', 7 * 3600, 1800, ['RSE.CALL_START', 'LIF.SIT_ZAZEN', 'RSE.STOP_SILENCE']),
+      slot('午坐', 12 * 3600, 1200, ['RSE.CALL_START', 'LIF.SIT_ZAZEN', 'RSE.STOP_SILENCE']),
+      slot('晚坐', 21 * 3600, 1800, ['RSE.CALL_START', 'RIT.WALK_CIRCLE', 'LIF.SIT_ZAZEN', 'RSE.STOP_SILENCE']),
     ]
   }
   if (preset === 'convenient') {
@@ -553,4 +561,75 @@ export function planFromRequest(text: string, days: number): {
     ? intentToPlan(days, intent)
     : applyPreset(days, 'convenient')
   return { skeleton, intent }
+}
+
+// ─────────────────────────────────────────────────────────────
+// 国内禅堂（禅七）
+// ─────────────────────────────────────────────────────────────
+
+/** 一座禅堂的禅七作息预设 */
+export interface TemplePreset {
+  id: string
+  /** 禅堂名 */
+  name: string
+  /** 所在地 */
+  place: string
+  /** 起香前的起身时刻（显示用） */
+  wake: string
+  /** 一句风格说明 */
+  note: string
+  /** 一日中的香（一天的量，铺满时按天数复制） */
+  slots: PlanSlot[]
+}
+
+function temple(
+  id: string, name: string, place: string, wake: string, note: string,
+  times: number[],
+): TemplePreset {
+  const slots = times.map((t, i) => slot(
+    i === 0 ? '早课香' : i === times.length - 1 ? '晚课香' : `第${i + 1}支香`,
+    t, 3600,
+    ['RSE.CALL_START', 'RIT.WALK_CIRCLE', 'LIF.SIT_ZAZEN', 'BRD.JING_CE', 'RSE.STOP_SILENCE'],
+  ))
+  return { id, name, place, wake, note, slots }
+}
+
+/** 国内十座常打禅七的禅堂 */
+export const TEMPLE_PRESETS: TemplePreset[] = [
+  temple('gaomin', '高旻寺', '江苏扬州', '04:30', '来果老和尚一脉，钟板最严，香长话少',
+    [4.5 * 3600, 6 * 3600, 10.5 * 3600, 18.5 * 3600]),
+  temple('zhenru', '真如禅寺', '江西永修·云居山', '04:00', '虚云老和尚重兴，山中云里坐香',
+    [4 * 3600, 6.5 * 3600, 13.5 * 3600, 18 * 3600]),
+  temple('bailin', '柏林禅寺', '河北赵县', '05:00', '净慧老和尚生活禅，禅七接引在家众',
+    [5 * 3600, 8.5 * 3600, 14 * 3600, 19 * 3600]),
+  temple('sizu', '四祖寺', '湖北黄梅', '04:30', '四祖道信道场，农禅并重',
+    [4.5 * 3600, 7 * 3600, 13.5 * 3600, 18.5 * 3600]),
+  temple('wuzu', '五祖寺', '湖北黄梅', '04:30', '五祖弘忍、六祖得法处，东山法门',
+    [4.5 * 3600, 7 * 3600, 14 * 3600, 19 * 3600]),
+  temple('nanhua', '南华禅寺', '广东韶关', '04:00', '六祖真身所在，曹溪一脉',
+    [4 * 3600, 6.5 * 3600, 13 * 3600, 18.5 * 3600]),
+  temple('baofeng', '宝峰禅寺', '江西靖安', '04:30', '马祖道场，石门山下水边坐',
+    [4.5 * 3600, 7.5 * 3600, 13.5 * 3600, 18.5 * 3600]),
+  temple('tiantong', '天童禅寺', '浙江宁波', '04:00', '太白山下，曹洞钟板绵密',
+    [4 * 3600, 6.5 * 3600, 14 * 3600, 19 * 3600]),
+  temple('wolong', '卧龙禅寺', '陕西西安', '05:00', '西北禅门，闹市中的一支静香',
+    [5 * 3600, 7.5 * 3600, 13.5 * 3600, 18.5 * 3600]),
+  temple('shaolin', '少林寺', '河南登封·嵩山', '05:00', '达摩面壁之地，禅武并修',
+    [5 * 3600, 8 * 3600, 14 * 3600, 19 * 3600]),
+]
+
+/** 按禅堂铺满整份计划 */
+export function applyTemple(days: number, templeId: string): PlanSkeleton {
+  const t = TEMPLE_PRESETS.find((x) => x.id === templeId) ?? TEMPLE_PRESETS[0]
+  const slots: PlanSlot[] = []
+  for (let d = 1; d <= days; d++) {
+    for (const s of t.slots) {
+      slots.push({
+        ...s,
+        id: `d${d}-${t.id}-${s.id}`,
+        segments: s.segments.map((x) => ({ ...x })),
+      })
+    }
+  }
+  return { days, slots }
 }

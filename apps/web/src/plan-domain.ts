@@ -11,7 +11,7 @@
  * 依赖方向：app → 本模块 → core / ui（不反向依赖 main.ts）。
  */
 import {
-  addSegment, addSlot, applyDailyTemplate, applyPreset, moveSegment, moveSlot,
+  addSegment, addSlot, applyDailyTemplate, applyPreset, applyTemple, moveSegment, moveSlot,
   planFromRequest, removeSegment, removeSlot, toDayPlans,
   type PlanPreset, type PlanSkeleton,
 } from '../../../packages/ui/src/plan.ts'
@@ -30,6 +30,8 @@ export interface PlanEditState {
   request: string
   requestNote: string
   editingSlotId: string | null
+  /** 选中的禅堂（禅七模式） */
+  templeId: string | null
 }
 
 /** 计划页上下文 */
@@ -55,6 +57,8 @@ export interface PlanDomainContext {
   setSession: () => void
   /** 应用后回到首页 */
   goHome: () => void
+  /** 写回周期天数（居家模式用） */
+  setDays: (days: number) => void
 }
 
 /** 首次进入计划页时铺一份预设（空骨架无从谈起） */
@@ -126,11 +130,34 @@ type SlotAction = 'earlier' | 'later' | 'longer' | 'shorter'
 
 const STEP = 900
 
+/** 弹窗刚打开的时间戳：挡掉触屏「幽灵点击」立即把遮罩关掉 */
+let pickerOpenedAt = 0
+
 export function bindPlan(ctx: PlanDomainContext): void {
   // 模式
   ctx.view.querySelectorAll('[data-preset]').forEach((el) => {
     el.addEventListener('click', () => {
       applyPresetMode(ctx, (el as HTMLElement).dataset.preset as PlanPreset)
+      ctx.render()
+    })
+  })
+
+  // 居家周期
+  ctx.view.querySelectorAll('[data-cycle]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const n = Math.max(1, Math.min(30, Number((el as HTMLElement).dataset.cycle)))
+      ctx.setDays(n)
+      ctx.state.skeleton = applyPreset(n, 'home')
+      ctx.render()
+    })
+  })
+
+  // 禅堂：点一座，按它的作息铺满
+  ctx.view.querySelectorAll('[data-temple]').forEach((el) => {
+    el.addEventListener('click', () => {
+      ctx.state.templeId = (el as HTMLElement).dataset.temple ?? null
+      const days = Math.max(1, Math.min(30, ctx.settings.days))
+      ctx.state.skeleton = applyTemple(days, ctx.state.templeId ?? '')
       ctx.render()
     })
   })
@@ -147,17 +174,33 @@ export function bindPlan(ctx: PlanDomainContext): void {
     const id = (el as HTMLElement).dataset[`slot${cap(action)}`]!
     const cur = ctx.state.skeleton.slots.find((x) => x.id === id)
     if (!cur) return
+    // 居家以五分钟为一档，禅七以十五分钟为一档
+    const step = ctx.state.preset === 'home' ? 300 : STEP
     if (action === 'earlier') {
-      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, Math.max(0, cur.start - STEP))
+      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, Math.max(0, cur.start - step))
     } else if (action === 'later') {
-      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, Math.min(86340, cur.start + STEP))
+      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, Math.min(86340, cur.start + step))
     } else if (action === 'longer') {
-      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, cur.start, cur.length + STEP)
+      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, cur.start, cur.length + step)
     } else {
-      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, cur.start, Math.max(600, cur.length - STEP))
+      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, cur.start, Math.max(600, cur.length - step))
     }
     ctx.render()
   }
+
+  // 直接选开始时间（居家卡片上的时间就是表盘）
+  ctx.view.querySelectorAll('[data-slot-time]').forEach((el) => {
+    el.addEventListener('change', () => {
+      const id = (el as HTMLElement).dataset.slotTime!
+      const v = (el as HTMLInputElement).value
+      const parts = v.split(':')
+      if (parts.length !== 2) return
+      const sec = Number(parts[0]) * 3600 + Number(parts[1]) * 60
+      if (!Number.isFinite(sec)) return
+      ctx.state.skeleton = moveSlot(ctx.state.skeleton, id, Math.min(86340, Math.max(0, sec)))
+      ctx.render()
+    })
+  })
 
   ctx.view.querySelectorAll('[data-slot-earlier]').forEach((el) => {
     el.addEventListener('click', () => slotAction(el, 'earlier'))
@@ -193,6 +236,7 @@ export function bindPlan(ctx: PlanDomainContext): void {
   ctx.view.querySelectorAll('[data-slot-pick]').forEach((el) => {
     el.addEventListener('click', () => {
       ctx.state.editingSlotId = (el as HTMLElement).dataset.slotPick!
+      pickerOpenedAt = Date.now()
       ctx.render()
     })
   })
@@ -205,6 +249,7 @@ export function bindPlan(ctx: PlanDomainContext): void {
   // 若不判断 target，点分类标签会连带把弹窗关掉。
   ctx.$('picker-mask')?.addEventListener('click', (e) => {
     if (e.target !== e.currentTarget) return
+    if (Date.now() - pickerOpenedAt < 400) return
     ctx.state.editingSlotId = null
     ctx.render()
   })

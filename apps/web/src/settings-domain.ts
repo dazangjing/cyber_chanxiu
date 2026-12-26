@@ -50,6 +50,8 @@ export function settingsCtx(): SettingsContext {
       onboarded: true, days: 3, mode: 'monastic', narration: 'full',
       sound: true, vibration: true, recordHistory: true, recordingConsented: false,
       llmBaseUrl: '', llmApiKey: '', llmModel: '',
+      voice: true, voiceRate: 0.85, voiceName: 'nova', voiceModel: 'tts-1',
+      voiceEngine: 'local',
     },
     theme: readTheme(),
     esc: escHtml,

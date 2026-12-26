@@ -1,9 +1,10 @@
-import { AbilityConstant, UIAbility, Want, abilityAccessCtrl, ConfigurationConstant } from '@kit.AbilityKit';
+import { AbilityConstant, UIAbility, Want, ConfigurationConstant } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { window } from '@kit.ArkUI';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { window, display } from '@kit.ArkUI';
 import { webview } from '@kit.ArkWeb';
-import { reminderAgentManager, notificationManager } from '@kit.BackgroundTasksKit';
-import { publishAgent } from '@kit.NotificationKit';
+import { reminderAgentManager } from '@kit.BackgroundTasksKit';
+import { notificationManager } from '@kit.NotificationKit';
 import { vibrator } from '@kit.SensorServiceKit';
 
 const TAG = 'Chanxiu';
@@ -18,6 +19,25 @@ const DOMAIN = 'appassets.androidx.app';
  * 精确闹钟：鸿蒙用「后台提醒代理」(reminderAgentManager)，
  * 它是系统级的，息屏、App 被切走都能按时提醒。
  */
+export interface SafeAreaInsets {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+export class AbilityHolder {
+  private static instance: EntryAbility | null = null;
+
+  static set(ability: EntryAbility): void {
+    AbilityHolder.instance = ability;
+  }
+
+  static get(): EntryAbility | null {
+    return AbilityHolder.instance;
+  }
+}
+
 export default class EntryAbility extends UIAbility {
   private webviewController: webview.WebviewController = new webview.WebviewController();
 
@@ -27,6 +47,7 @@ export default class EntryAbility extends UIAbility {
   private barColor: string = '#012B36';
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    AbilityHolder.set(this);
     hilog.info(0x0000, TAG, 'onCreate');
   }
 
@@ -36,6 +57,8 @@ export default class EntryAbility extends UIAbility {
         hilog.error(0x0000, TAG, 'loadContent failed: %{public}s', JSON.stringify(err));
         return;
       }
+      // 系统条先套上主题底色，避免启动瞬间出现白底/白图标
+      this.applyBarAppearance();
       // 申请通知权限（精确提醒的前提）
       this.requestNotificationPermission();
     });
@@ -60,8 +83,7 @@ export default class EntryAbility extends UIAbility {
    */
   private async requestNotificationPermission(): Promise<void> {
     try {
-      const atManager = abilityAccessCtrl.createAtManager();
-      await atManager.requestPermissionsFromUser(this.context, ['ohos.permission.NOTIFICATION_CONTROLLER']);
+      await notificationManager.requestEnableNotification(this.context);
     } catch (e) {
       hilog.error(0x0000, TAG, 'request notification permission failed: %{public}s', JSON.stringify(e));
     }
@@ -95,17 +117,20 @@ export default class EntryAbility extends UIAbility {
         title: title,
         content: body,
         notificationId: 1000,
-        slotType: reminderAgentManager.SlotType.SOCIAL_COMMUNICATION,
+        slotType: notificationManager.SlotType.SOCIAL_COMMUNICATION,
         wantAgent: {
-          wants: [{ bundleName: 'com.chanxiu.app' }],
+          pkgName: 'com.chanxiu.app',
           abilityName: 'EntryAbility',
         },
         maxScreenWantAgent: {
-          wants: [{ bundleName: 'com.chanxiu.app' }],
+          pkgName: 'com.chanxiu.app',
           abilityName: 'EntryAbility',
         },
         actionButton: sound
-          ? [{ type: 0, text: '知道了', want: { bundleName: 'com.chanxiu.app' } }]
+          ? [{
+            title: '知道了',
+            type: reminderAgentManager.ActionButtonType.ACTION_BUTTON_TYPE_CLOSE,
+          }]
           : [],
         snoozeTimes: 0,
       };
@@ -125,7 +150,7 @@ export default class EntryAbility extends UIAbility {
    */
   async cancelAll(): Promise<void> {
     try {
-      const reminders = await reminderAgentManager.getValidReminders();
+      const reminders = await reminderAgentManager.getAllValidReminders();
       for (const r of reminders) {
         await reminderAgentManager.cancelReminder(r.reminderId);
       }
@@ -139,7 +164,7 @@ export default class EntryAbility extends UIAbility {
    */
   async cancel(id: string): Promise<void> {
     try {
-      const reminders = await reminderAgentManager.getValidReminders();
+      const reminders = await reminderAgentManager.getAllValidReminders();
       for (const r of reminders) {
         await reminderAgentManager.cancelReminder(r.reminderId);
       }
@@ -154,15 +179,19 @@ export default class EntryAbility extends UIAbility {
    * ArkWeb 里 env(safe-area-inset-*) 的支持随版本而异，
    * 这里用系统 API 拿真实值，页面按 CSS 变量接收。
    */
-  async getSafeAreaInsets(): Promise<Record<string, number>> {
+  async getSafeAreaInsets(): Promise<SafeAreaInsets> {
     try {
       const win = await window.getLastWindow(this.context);
       const area = await win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
+      // 避让区是物理像素，页面用的是 CSS 像素（vp），要按屏幕密度换算，
+      // 否则注入的安全区会被放大三四倍，把整个页面顶下去。
+      const density = display.getDefaultDisplaySync().densityPixels;
+      const scale = density > 0 ? density : 1;
       return {
-        top: area.topRect.height,
-        bottom: area.bottomRect.height,
-        left: area.leftRect.width,
-        right: area.rightRect.width,
+        top: area.topRect.height / scale,
+        bottom: area.bottomRect.height / scale,
+        left: area.leftRect.width / scale,
+        right: area.rightRect.width / scale,
       };
     } catch (e) {
       hilog.error(0x0000, TAG, 'getSafeAreaInsets failed: %{public}s', JSON.stringify(e));
@@ -205,6 +234,10 @@ export default class EntryAbility extends UIAbility {
     const fg = dark ? '#17150F' : '#F2EDE3';
     try {
       window.getLastWindow(this.context).then((win: window.Window) => {
+        // 全屏铺满，避让区交给页面用 --sa-* 处理，避免底部留出白色系统条
+        win.setWindowLayoutFullScreen(true).catch((e: BusinessError) => {
+          hilog.error(0x0000, TAG, 'setWindowLayoutFullScreen failed: %{public}s', e.message);
+        });
         win.setWindowSystemBarProperties({
           statusBarColor: bg,
           statusBarContentColor: fg,
